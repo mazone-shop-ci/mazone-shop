@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Amazon AI Côte d'Ivoire - Achat, Vente & Petites Annonces</title>
+
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, Arial, sans-serif; }
+    body { background: #f3f4f6; color: #111827; padding-bottom: 50px; }
+
+    /* Header */
+    header {
+      background: #131921; color: white; padding: 14px 20px;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+      position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+    }
+    .logo { font-size: 1.4rem; font-weight: 800; color: #ff9900; text-decoration: none; }
+    .logo span { color: white; font-size: 0.9rem; font-weight: 400; }
+    .header-actions { display: flex; align-items: center; gap: 8px; }
+    .btn-header {
+      background: #ff9900; color: #111827; border: none; padding: 8px 14px;
+      border-radius: 6px; font-weight: 700; cursor: pointer; font-size: 0.85rem;
+    }
+    .btn-publish { background: #10b981; color: white; }
+
+    /* Bandeau d'avertissement défilant en boucle */
+    .warning-ticker {
+      background: #fef3c7;
+      color: #92400e;
+      border-bottom: 1px solid #f59e0b;
+      overflow: hidden;
+      white-space: nowrap;
+      padding: 8px 0;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+    .warning-track {
+      display: inline-block;
+      padding-left: 100%;
+      animation: scroll-warning 26s linear infinite;
+    }
+    .warning-ticker:hover .warning-track {
+      animation-play-state: paused;
+    }
+    @keyframes scroll-warning {
+      0%   { transform: translateX(0); }
+      100% { transform: translateX(-100%); }
+    }
+
+    /* Barre de recherche */
+    .search-bar {
+      max-width: 1200px; margin: 20px auto; padding: 0 16px;
+      display: flex; flex-wrap: wrap; gap: 10px;
+    }
+    .search-bar input, .search-bar select {
+      flex: 1; min-width: 200px; padding: 12px 14px; border: 1px solid #d1d5db;
+      border-radius: 8px; font-size: 0.95rem; background: white;
+    }
+
+    /* Grille d'articles */
+    .grid {
+      max-width: 1200px; margin: 0 auto; padding: 0 16px;
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 18px;
+    }
+    .product-card {
+      background: white; border-radius: 10px; overflow: hidden;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08); display: flex; flex-direction: column;
+      transition: transform 0.15s ease;
+    }
+    .product-card:hover { transform: translateY(-3px); }
+
+    /* Galerie multi-photos sur chaque carte */
+    .product-gallery {
+      position: relative;
+      width: 100%;
+      height: 200px;
+      background: #e5e7eb;
+      overflow: hidden;
+    }
+    .gallery-track {
+      display: flex;
+      width: 100%;
+      height: 100%;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scrollbar-width: none;
+    }
+    .gallery-track::-webkit-scrollbar { display: none; }
+    .gallery-track img {
+      flex: 0 0 100%;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      scroll-snap-align: start;
+    }
+    .photo-badge {
+      position: absolute;
+      bottom: 8px;
+      right: 8px;
+      background: rgba(17, 24, 39, 0.78);
+      color: white;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 12px;
+      pointer-events: none;
+    }
+
+    .product-body { padding: 14px; display: flex; flex-direction: column; flex: 1; }
+    .product-city { font-size: 0.78rem; color: #6b7280; margin-bottom: 4px; }
+    .product-title { font-size: 1.05rem; font-weight: 700; margin-bottom: 6px; color: #111827; }
+    .product-price { font-size: 1.15rem; font-weight: 800; color: #b12704; margin-bottom: 8px; }
+    .product-desc { font-size: 0.85rem; color: #4b5563; line-height: 1.4; margin-bottom: 14px; flex: 1; }
+    .product-actions { display: flex; gap: 8px; margin-top: auto; }
+    .btn-whatsapp {
+      flex: 1; background: #25d366; color: white; text-decoration: none; text-align: center;
+      padding: 10px; border-radius: 6px; font-weight: 700; font-size: 0.88rem;
+    }
+    .btn-whatsapp:hover { background: #1ebe5d; }
+    .btn-delete {
+      background: #ef4444; color: white; border: none; padding: 0 12px;
+      border-radius: 6px; cursor: pointer; font-size: 1rem;
+    }
+
+    /* Modales */
+    .modal {
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6);
+      justify-content: center; align-items: center; z-index: 200; padding: 16px;
+    }
+    .modal.active { display: flex; }
+    .modal-box {
+      background: white; width: 100%; max-width: 440px; border-radius: 12px;
+      padding: 22px; position: relative; max-height: 90vh; overflow-y: auto;
+    }
+    .modal-close {
+      position: absolute; top: 12px; right: 14px; background: none; border: none;
+      font-size: 1.4rem; cursor: pointer; color: #6b7280;
+    }
+    .form-group { margin-bottom: 12px; }
+    .form-group label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 4px; }
+    .form-group input, .form-group textarea {
+      width: 100%; padding: 10px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 0.9rem;
+    }
+    .btn-submit {
+      width: 100%; background: #ff9900; color: #111827; border: none; padding: 12px;
+      border-radius: 6px; font-weight: 700; font-size: 0.95rem; cursor: pointer; margin-top: 6px;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <a href="#" class="logo">Amazon AI <span>Côte d'Ivoire</span></a>
+  <div class="header-actions">
+    <button class="btn-header btn-publish" onclick="handlePublishClick()">+ Publier un article</button>
+    <div id="auth-header">
+      <button class="btn-header" onclick="openModal('auth-modal')">Connexion / Vendeur</button>
+    </div>
+  </div>
+</header>
+
+<div class="warning-ticker">
+  <div class="warning-track">
+    ⚠️ AVERTISSEMENT SÉCURITÉ : Ne payez jamais d'avance (Mobile Money, dépôt ou frais de livraison) avant d'avoir vu et vérifié l'article en main propre dans un lieu public. Amazon AI met uniquement en relation acheteurs et vendeurs et décline toute responsabilité en cas d'arnaque ou de litige. Soyez vigilants ! ⚠️
+  </div>
+</div>
+
+<div class="search-bar">
+  <input type="text" id="search-input" placeholder="Rechercher un produit (iPhone, frigo, moto, salon...)" oninput="filterArticles()" />
+  <select id="city-filter" onchange="filterArticles()">
+    <option value="">Toutes les villes</option>
+    <option value="Abidjan">Abidjan</option>
+    <option value="Bouaké">Bouaké</option>
+    <option value="Yamoussoukro">Yamoussoukro</option>
+    <option value="Bouaflé">Bouaflé</option>
+    <option value="Daloa">Daloa</option>
+    <option value="San-Pédro">San-Pédro</option>
+    <option value="Korhogo">Korhogo</option>
+    <option value="Man">Man</option>
+    <option value="Gagnoa">Gagnoa</option>
+    <option value="Divo">Divo</option>
+  </select>
+</div>
+
+<div id="articles-grid" class="grid"></div>
+
+<!-- Modale Authentification (Google + Email) -->
+<div id="auth-modal" class="modal">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeModal('auth-modal')">&times;</button>
+    <h2 id="auth-modal-title" style="margin-bottom:6px; text-align:center;">Espace Vendeur</h2>
+    <p style="font-size:0.85rem; color:#6b7280; text-align:center; margin-bottom:16px;">
+      Connectez-vous en 1 clic pour publier ou gérer vos articles
+    </p>
+
+    <button type="button" onclick="loginWithGoogle()" style="width:100%; background:#ffffff; color:#111827; border:1px solid #d1d5db; padding:12px; border-radius:8px; font-weight:700; font-size:0.95rem; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:10px; box-shadow:0 1px 3px rgba(0,0,0,0.08);">
+      <span style="font-size:1.1rem; font-weight:900; color:#4285F4;">G</span>
+      Continuer avec Google (Sans mot de passe)
+    </button>
+
+    <div style="display:flex; align-items:center; gap:10px; margin:16px 0; color:#9ca3af; font-size:0.8rem;">
+      <hr style="flex:1; border:none; border-top:1px solid #e5e7eb;" />
+      <span>OU PAR E-MAIL</span>
+      <hr style="flex:1; border:none; border-top:1px solid #e5e7eb;" />
+    </div>
+
+    <form id="auth-form" onsubmit="submitAuth(event)">
+      <div class="form-group" id="auth-name-group" style="display:none;">
+        <label>Nom ou Boutique</label>
+        <input type="text" id="auth-name" placeholder="Ex: Boutique Koffi" />
+      </div>
+      <div class="form-group">
+        <label>Email</label>
+        <input type="email" id="auth-email" required placeholder="vendeur@exemple.com" />
+      </div>
+      <div class="form-group">
+        <label>Mot de passe</label>
+        <input type="password" id="auth-password" required minlength="6" placeholder="6 caractères minimum" />
+      </div>
+      <button type="submit" id="auth-submit-btn" class="btn-submit">Se connecter avec E-mail</button>
+    </form>
+
+    <p style="margin-top:14px; font-size:0.85rem; text-align:center;">
+      <span id="auth-switch-text">Pas de compte e-mail ?</span>
+      <a href="#" id="auth-switch-link" onclick="toggleAuthMode(); return false;" style="color:#2563eb; font-weight:600;">Créer un compte</a>
+    </p>
+  </div>
+</div>
+
+<!-- Modale Publication -->
+<div id="publish-modal" class="modal">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeModal('publish-modal')">&times;</button>
+    <h2 style="margin-bottom:14px;">Publier une annonce</h2>
+    <form id="publish-form" onsubmit="submitArticle(event)">
+      <div class="form-group">
+        <label>Titre de l'article</label>
+        <input type="text" id="art-title" required placeholder="Ex: iPhone 14 Pro 128 Go" />
+      </div>
+      <div class="form-group">
+        <label>Prix (en FCFA)</label>
+        <input type="number" id="art-price" required placeholder="Ex: 350000" />
+      </div>
+      <div class="form-group">
+        <label>Ville / Quartier</label>
+        <input type="text" id="art-city" required placeholder="Ex: Abidjan - Cocody" />
+      </div>
+      <div class="form-group">
+        <label>Numéro WhatsApp (avec indicatif 225)</label>
+        <input type="text" id="art-whatsapp" required value="2250143214546" />
+      </div>
+      <div class="form-group">
+        <label>Photos de l'article (10 photos maximum)</label>
+        <input type="file" id="art-photos" accept="image/*" multiple onchange="previsualiserPhotos(this)" style="padding:8px; background:#f9fafb;" />
+        <small id="photos-count" style="display:block; margin-top:4px; color:#6b7280;">0 / 10 photos sélectionnées</small>
+        <div id="photos-preview" style="display:flex; gap:6px; overflow-x:auto; margin-top:8px;"></div>
+      </div>
+      <div class="form-group">
+        <label>Description</label>
+        <textarea id="art-desc" rows="3" required placeholder="État, accessoires inclus, livraison..."></textarea>
+      </div>
+      <button type="submit" id="pub-submit-btn" class="btn-submit">Publier maintenant</button>
+    </form>
+  </div>
+</div>
+
+<script>
+  // Chargement sécurisé des 3 scripts Firebase sans coupure d'URL
+  (function() {
+    var base = "https://www.gstatic.com/firebasejs/10.12.2/";
+    var files = ["firebase-app-compat.js", "firebase-auth-compat.js", "firebase-firestore-compat.js"];
+    var loaded = 0;
+    files.forEach(function(f) {
+      var s = document.createElement("script");
+      s.src = base + f;
+      s.async = false;
+      s.onload = function() {
+        loaded++;
+        if (loaded === files.length) initFirebaseApp();
+      };
+      document.head.appendChild(s);
+    });
+  })();
+
+  const demoArticles = [
+    { id: "demo-1", title: "TV Smart LED Samsung 55 Pouces 4K", price: 260000, whatsapp: "2250143214546", city: "Abidjan - Cocody", desc: "Écran Ultra HD, Netflix et YouTube intégrés, neuve dans carton.", image: "" },
+    { id: "demo-2", title: "Congélateur Horizontal Nasco 300L", price: 185000, whatsapp: "2250143214546", city: "Abidjan - Marcory", desc: "Très faible consommation, congélation rapide, garanti 1 an.", image: "" },
+    { id: "demo-3", title: "iPhone 12 Pro 128 Go Bleu Pacifique", price: 275000, whatsapp: "2250143214546", city: "Abidjan - Adjamé", desc: "Très propre, batterie 89%, débloqué tout réseau.", image: "" },
+    { id: "demo-4", title: "iPhone 13 Pro Max 256 Go", price: 420000, whatsapp: "2250143214546", city: "Abidjan - Plateau", desc: "État 10/10, batterie 92%, jamais réparé, vendu avec chargeur rapide.", image: "" },
+    { id: "demo-5", title: "Réfrigérateur Combiné Nasco 250L", price: 165000, whatsapp: "2250143214546", city: "Yamoussoukro", desc: "Gris métal, système No Frost, neuf scellé avec garantie.", image: "" },
+    { id: "demo-6", title: "Salon Complet 7 Places en Cuir", price: 350000, whatsapp: "2250143214546", city: "Abidjan - Angré", desc: "Confortable, bois massif traité, couleur marron chocolat, livraison possible.", image: "" },
+    { id: "demo-7", title: "PC Portable HP Core i7 16Go RAM / 512 SSD", price: 290000, whatsapp: "2250143214546", city: "Abidjan - Riviera", desc: "Idéal bureau, montage vidéo et études. Batterie 6h d'autonomie.", image: "" },
+    { id: "demo-8", title: "Moto KTM / Haojue 125cc Neuve", price: 540000, whatsapp: "2250143214546", city: "Bouaké", desc: "Très économique, robuste pour ville et piste, casque offert.", image: "" },
+    { id: "demo-9", title: "Climatiseur Split Nasco 1.5 CV", price: 145000, whatsapp: "2250143214546", city: "Abidjan - Yopougon", desc: "Refroidissement turbo, gaz R410 écologique, kit d'installation inclus.", image: "" },
+    { id: "demo-10", title: "Cuisinière 4 Feux + Four à Gaz Inox", price: 115000, whatsapp: "2250143214546", city: "Daloa", desc: "Allumage automatique, porte double vitrage, neuve dans emballage.", image: "" },
+    { id: "demo-11", title: "Samsung Galaxy S23 Ultra 512 Go", price: 480000, whatsapp: "2250143214546", city: "Abidjan - Zone 4", desc: "Avec stylet S-Pen, zoom 100x, comme neuf, zéro rayure.", image: "" },
+    { id: "demo-12", title: "Robe Bazin Riche Brodé Main", price: 35000, whatsapp: "2250143214546", city: "Abidjan - Treichville", desc: "Tissu original de qualité supérieure, disponible en tailles M, L, XL.", image: "" },
+    { id: "demo-13", title: "Machine à Laver Automatique LG 8 Kg", price: 210000, whatsapp: "2250143214546", city: "San-Pédro", desc: "Moteur Inverter silencieux, essorage rapide, neuve garantie 2 ans.", image: "" },
+    { id: "demo-14", title: "PlayStation 5 Standard + 2 Manettes", price: 360000, whatsapp: "2250143214546", city: "Abidjan - II Plateaux", desc: "Lecteur disque, FIFA 24 et GTA V installés, avec carton d'origine.", image: "" },
+    { id: "demo-15", title: "Ensemble Costume Homme 3 Pièces", price: 45000, whatsapp: "2250143214546", city: "Abidjan - Adjamé", desc: "Coupe cintrée moderne (Veste + Gilet + Pantalon), bleu nuit.", image: "" },
+    { id: "demo-16", title: "Lit Double 2 Places + Matelas Orthopédique", price: 175000, whatsapp: "2250143214546", city: "Bouaflé", desc: "Cadre en bois rouge verni + matelas haute densité neuf.", image: "" },
+    { id: "demo-17", title: "Groupe Électrogène Insonorisé 3.5 KVA", price: 240000, whatsapp: "2250143214546", city: "Korhogo", desc: "Démarrage électrique à clé, bobinage 100% cuivre, idéal maison/boutique.", image: "" },
+    { id: "demo-18", title: "Baskets Nike Air Force 1 Blanches", price: 18000, whatsapp: "2250143214546", city: "Abidjan - Koumassi", desc: "Pointures disponibles du 38 au 45. Livraison rapide partout.", image: "" },
+    { id: "demo-19", title: "Hyundai Tucson 2017 Diesel", price: 7500000, whatsapp: "2250143214546", city: "Abidjan - Riviera 3", desc: "Toit panoramique, caméra de recul, jantes alu, très économique.", image: "" },
+    { id: "demo-20", title: "Mixeur Blender Professionnel 2 Litres", price: 28000, whatsapp: "2250143214546", city: "Man", desc: "Puissance 1500W, broie la glace et les graines sans effort.", image: "" },
+    { id: "demo-21", title: "Kit Solaire Complet 1000W + Batterie", price: 195000, whatsapp: "2250143214546", city: "Gagnoa", desc: "2 panneaux solaires + batterie gel 150Ah + convertisseur + 4 ampoules.", image: "" },
+    { id: "demo-22", title: "Sac à Main Dame en Cuir Véritable", price: 22000, whatsapp: "2250143214546", city: "Abidjan - Cocody", desc: "Finition dorée élégante, bandoulière incluse, plusieurs coloris.", image: "" },
+    { id: "demo-23", title: "Table à Manger 6 Chaises Moderne", price: 160000, whatsapp: "2250143214546", city: "Abidjan - Bingerville", desc: "Plateau en verre trempé résistant et chaises rembourrées.", image: "" },
+    { id: "demo-24", title: "Montre Connectée Apple Watch Series 8", price: 150000, whatsapp: "2250143214546", city: "Abidjan - Marcory", desc: "GPS, appels, suivi sportif et santé, bracelet silicone neuf.", image: "" },
+    { id: "demo-25", title: "Four Micro-ondes Digital 25 Litres", price: 55000, whatsapp: "2250143214546", city: "Divo", desc: "Fonction grill et décongélation rapide, finition miroir.", image: "" },
+    { id: "demo-26", title: "Enceinte Bluetooth JBL Boombox Puissante", price: 85000, whatsapp: "2250143214546", city: "Abidjan - Port-Bouët", desc: "Basses profondes, étanche, autonomie 20 heures, idéale fête.", image: "" },
+    { id: "demo-27", title: "Perruque Cheveux Humains 100% Brésiliens", price: 65000, whatsapp: "2250143214546", city: "Abidjan - Yopougon", desc: "Lace Frontal 13x4, 22 pouces, lisse et soyeuse, peut être colorée.", image: "" },
+    { id: "demo-28", title: "Vélo VTT Adulte 26 Pouces", price: 75000, whatsapp: "2250143214546", city: "Yamoussoukro", desc: "21 vitesses Shimano, freins à disque, amortisseur avant.", image: "" },
+    { id: "demo-29", title: "Imprimante Multifonction Wi-Fi Epson EcoTank", price: 130000, whatsapp: "2250143214546", city: "Abidjan - Plateau", desc: "Impression, photocopie, scan. Réservoirs d'encre très économiques.", image: "" },
+    { id: "demo-30", title: "Parfum Homme Dior Sauvage 100ml", price: 42000, whatsapp: "2250143214546", city: "Abidjan - Cocody", desc: "Authentique, longue tenue, scellé dans son coffret d'origine.", image: "" }
+  ];
+
+  let auth = null;
+  let db = null;
+  let currentUser = null;
+  let isSignUpMode = false;
+  let firebaseItems = [];
+  let allArticles = [...demoArticles];
+  let selectedPhotosBase64 = [];
+
+  function initFirebaseApp() {
+    const firebaseConfig = {
+      apiKey: "AIzaSyBXc_w-oyMOF5dsH6mdAsP-csDhy51ICOw",
+      authDomain: "ai-ci-d67bc." + "firebaseapp.com",
+      projectId: "ai-ci-d67bc",
+      storageBucket: "ai-ci-d67bc.firebasestorage.app",
+      messagingSenderId: "137952614326",
+      appId: "1:137952614326:web:e9c906161b7da1a7e8d317"
+    };
+
+    if (!firebase.apps.length) {
+      firebase.initializeApp(firebaseConfig);
+    }
+    auth = firebase.auth();
+    db = firebase.firestore();
+
+    auth.onAuthStateChanged(function(user) {
+      currentUser = user;
+      const authHeader = document.getElementById('auth-header');
+      if (user) {
+        const displayName = user.displayName || user.email.split('@')[0];
+        authHeader.innerHTML = '<span style="font-size:0.82rem; margin-right:8px;">👤 ' + escapeHtml(displayName) + '</span>' +
+          '<button class="btn-header" style="background:#374151; color:white;" onclick="logout()">Quitter</button>';
+      } else {
+        authHeader.innerHTML = '<button class="btn-header" onclick="openModal(\'auth-modal\')">Connexion / Vendeur</button>';
+      }
+      refreshCatalog();
+    });
+
+    db.collection("articles").orderBy("createdAt", "desc").onSnapshot(function(snapshot) {
+      firebaseItems = snapshot.docs.map(function(d) {
+        return Object.assign({ id: d.id, isFirebase: true }, d.data());
+      });
+      refreshCatalog();
+    });
+  }
+
+  function openModal(id) {
+    document.getElementById(id).classList.add('active');
+  }
+
+  function closeModal(id) {
+    document.getElementById(id).classList.remove('active');
+  }
+
+  function handlePublishClick() {
+    if (!currentUser) {
+      openModal('auth-modal');
+    } else {
+      openModal('publish-modal');
+    }
+  }
+
+  function toggleAuthMode() {
+    isSignUpMode = !isSignUpMode;
+    document.getElementById('auth-modal-title').textContent = isSignUpMode ? "Créer un compte vendeur" : "Connexion Vendeur";
+    document.getElementById('auth-submit-btn').textContent = isSignUpMode ? "S'inscrire" : "Se connecter avec E-mail";
+    document.getElementById('auth-switch-text').textContent = isSignUpMode ? "Déjà un compte ?" : "Pas de compte e-mail ?";
+    document.getElementById('auth-switch-link').textContent = isSignUpMode ? "Se connecter" : "Créer un compte";
+    document.getElementById('auth-name-group').style.display = isSignUpMode ? "block" : "none";
+  }
+
+  async function loginWithGoogle() {
+    if (!auth) return alert("Connexion Firebase en cours de chargement, réessayez dans 2 secondes.");
+    try {
+      const provider = new firebase.auth.GoogleAuthProvider();
+      await auth.signInWithPopup(provider);
+      closeModal('auth-modal');
+    } catch (error) {
+      alert("Erreur Google : " + error.message);
+    }
+  }
+
+  async function submitAuth(event) {
+    event.preventDefault();
+    if (!auth) return alert("Connexion Firebase en cours de chargement, réessayez dans 2 secondes.");
+    const email = document.getElementById('auth-email').value.trim();
+    const password = document.getElementById('auth-password').value;
+    const name = document.getElementById('auth-name').value.trim();
+    const btn = document.getElementById('auth-submit-btn');
+
+    btn.disabled = true;
+    btn.textContent = "Chargement...";
+    try {
+      if (isSignUpMode) {
+        const cred = await auth.createUserWithEmailAndPassword(email, password);
+        if (name) await cred.user.updateProfile({ displayName: name });
+      } else {
+        await auth.signInWithEmailAndPassword(email, password);
+      }
+      closeModal('auth-modal');
+      document.getElementById('auth-form').reset();
+    } catch (error) {
+      alert("Erreur : " + error.message);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = isSignUpMode ? "S'inscrire" : "Se connecter avec E-mail";
+    }
+  }
+
+  function logout() {
+    if (auth) auth.signOut();
+  }
+
+  function compresserPhoto(file, maxLargeur, qualite) {
+    return new Promise(function(resolve, reject) {
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.createElement('canvas');
+          let w = img.width;
+          let h = img.height;
+          if (w > maxLargeur) {
+            h = Math.round((h * maxLargeur) / w);
+            w = maxLargeur;
+          }
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+          resolve(canvas.toDataURL('image/jpeg', qualite));
+        };
+        img.onerror = reject;
+        img.src = e.target.result;
+      };
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+  }
+
+  async function previsualiserPhotos(input) {
+    let fichiers = Array.from(input.files || []);
+    const preview = document.getElementById('photos-preview');
+    const counter = document.getElementById('photos-count');
+
+    if (fichiers.length > 10) {
+      alert("⚠️ Maximum 10 photos autorisées par article.");
+      fichiers = fichiers.slice(0, 10);
+    }
+
+    selectedPhotosBase64 = [];
+    preview.innerHTML = '';
+    counter.textContent = "Compression des photos...";
+
+    for (let i = 0; i < fichiers.length; i++) {
+      try {
+        const dataUrl = await compresserPhoto(fichiers[i], 640, 0.65);
+        selectedPhotosBase64.push(dataUrl);
+        const thumb = document.createElement('img');
+        thumb.src = dataUrl;
+        thumb.style.cssText = "width:54px; height:54px; object-fit:cover; border-radius:6px; border:1px solid #d1d5db; flex-shrink:0;";
+        preview.appendChild(thumb);
+      } catch (err) {}
+    }
+    counter.textContent = selectedPhotosBase64.length + " / 10 photos prêtes";
+  }
+
+  async function submitArticle(event) {
+    event.preventDefault();
+    if (!db || !currentUser) return;
+
+    const title = document.getElementById('art-title').value.trim();
+    const price = Number(document.getElementById('art-price').value);
+    const city = document.getElementById('art-city').value.trim();
+    const whatsapp = formaterNumeroWhatsApp(document.getElementById('art-whatsapp').value);
+    const desc = document.getElementById('art-desc').value.trim();
+    const btn = document.getElementById('pub-submit-btn');
+
+    btn.disabled = true;
+    btn.textContent = "Publication en cours...";
+
+    try {
+      await db.collection("articles").add({
+        title: title,
+        price: price,
+        city: city,
+        whatsapp: whatsapp,
+        image: selectedPhotosBase64[0] || "",
+        images: selectedPhotosBase64,
+        desc: desc,
+        userId: currentUser.uid,
+        createdAt: firebase.firestore.FieldValue.serverTimestamp()
+      });
+
+      closeModal('publish-modal');
+      document.getElementById('publish-form').reset();
+      selectedPhotosBase64 = [];
+      document.getElementById('photos-preview').innerHTML = '';
+      document.getElementById('photos-count').textContent = '0 / 10 photos sélectionnées';
+      alert("✅ Votre annonce est en ligne !");
+    } catch (error) {
+      alert("Erreur publication : " + error.message);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "Publier maintenant";
+    }
+  }
+
+  async function deleteArticle(id) {
+    if (!confirm("Supprimer cette annonce ?")) return;
+    try {
+      await db.collection("articles").doc(id).delete();
+    } catch (error) {
+      alert("Erreur : " + error.message);
+    }
+  }
+
+  function refreshCatalog() {
+    allArticles = firebaseItems.concat(demoArticles);
+    const params = new URLSearchParams(window.location.search);
+    const articlePartageId = params.get('article');
+    if (articlePartageId) {
+      const trouve = allArticles.filter(function(a) { return a.id === articlePartageId; });
+      if (trouve.length > 0) {
+        renderArticles(trouve);
+        return;
+      }
+    }
+    filterArticles();
+  }
+
+  function filterArticles() {
+    const queryText = (document.getElementById('search-input').value || "").toLowerCase().trim();
+    const cityFilter = (document.getElementById('city-filter').value || "").toLowerCase().trim();
+
+    const filtered = allArticles.filter(function(item) {
+      const matchQuery = !queryText ||
+        item.title.toLowerCase().includes(queryText) ||
+        item.desc.toLowerCase().includes(queryText) ||
+        item.city.toLowerCase().includes(queryText);
+      const matchCity = !cityFilter || item.city.toLowerCase().includes(cityFilter);
+      return matchQuery && matchCity;
+    });
+
+    renderArticles(filtered);
+  }
+
+  function createProductCanvas(title, city) {
+    const canvas = document.createElement('canvas');
+    canvas.width = 400;
+    canvas.height = 240;
+    const ctx = canvas.getContext('2d');
+    const grad = ctx.createLinearGradient(0, 0, 400, 240);
+    grad.addColorStop(0, '#1e293b');
+    grad.addColorStop(1, '#334155');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, 400, 240);
+    ctx.fillStyle = '#ff9900';
+    ctx.fillRect(0, 0, 400, 8);
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = 'bold 14px Arial';
+    ctx.textAlign = 'center';
+    ctx.fillText(city || "Côte d'Ivoire", 200, 75);
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 19px Arial';
+    const shortTitle = title.length > 32 ? title.substring(0, 30) + '...' : title;
+    ctx.fillText(shortTitle, 200, 125);
+    ctx.fillStyle = '#ff9900';
+    ctx.font = 'bold 13px Arial';
+    ctx.fillText('AMAZON AI • DISPONIBLE', 200, 175);
+    return canvas.toDataURL('image/png');
+  }
+
+  function formaterNumeroWhatsApp(numero) {
+    let propre = String(numero || '').replace(/\D/g, '');
+    if (propre.indexOf('00') === 0) propre = propre.substring(2);
+    if (propre.length === 10 && (propre.indexOf('01') === 0 || propre.indexOf('05') === 0 || propre.indexOf('07') === 0)) {
+      propre = '225' + propre;
+    }
+    return propre;
+  }
+
+  function ouvrirWhatsApp(numero, titre, prix, ville, id) {
+    const propre = formaterNumeroWhatsApp(numero);
+    const lienArticle = window.location.origin + window.location.pathname + '?article=' + encodeURIComponent(id);
+    const texte = 'Bonjour, je viens de voir votre annonce sur *Amazon AI* :\n' +
+      '📦 *Article :* ' + titre + '\n' +
+      '💰 *Prix :* ' + prix + '\n' +
+      '📍 *Lieu :* ' + ville + '\n' +
+      '🔗 ' + lienArticle + '\n\n' +
+      'Est-il toujours disponible ?';
+    window.open('https://' + 'wa.me/' + propre + '?text=' + encodeURIComponent(texte), '_blank');
+  }
+
+  function partagerSurWhatsApp(titre, prix, ville, id) {
+    const lienArticle = window.location.origin + window.location.pathname + '?article=' + encodeURIComponent(id);
+    const texte = "🔥 Regarde cette offre sur *Amazon AI Côte d'Ivoire* :\n" +
+      '📦 ' + titre + '\n' +
+      '💰 ' + prix + ' (' + ville + ')\n' +
+      "👉 Voir l'annonce : " + lienArticle;
+    window.open('https://' + 'wa.me/?text=' + encodeURIComponent(texte), '_blank');
+  }
+
+  function copierNumero(numero) {
+    const propre = formaterNumeroWhatsApp(numero);
+    navigator.clipboard.writeText(propre).then(function() {
+      alert("📋 Numéro copié : " + propre);
+    }).catch(function() {
+      prompt("Copiez le numéro du vendeur :", propre);
+    });
+  }
+
+  function renderArticles(list) {
+    const grid = document.getElementById('articles-grid');
+    if (!grid) return;
+
+    if (list.length === 0) {
+      grid.innerHTML = '<p style="grid-column:1/-1; text-align:center; padding:40px; color:#6b7280;">Aucun article trouvé pour cette recherche.</p>';
+      return;
+    }
+
+    grid.innerHTML = list.map(function(item) {
+      const formattedPrice = Number(item.price).toLocaleString('fr-FR') + ' FCFA';
+      const canDelete = item.isFirebase && currentUser && item.userId === currentUser.uid;
+      const safeTitle = escapeHtml(item.title).replace(/'/g, "\\'");
+      const safeCity = escapeHtml(item.city || "Côte d'Ivoire").replace(/'/g, "\\'");
+      const fallbackCanvas = createProductCanvas(item.title, item.city);
+
+      const photos = (Array.isArray(item.images) && item.images.length > 0)
+        ? item.images
+        : (item.image && item.image.length > 35 ? [item.image] : [fallbackCanvas]);
+
+      const slidesHtml = photos.map(function(src) {
+        return '<img src="' + src + '" alt="' + escapeHtml(item.title) + '" onerror="this.onerror=null;this.src=\'' + fallbackCanvas + '\';">';
+      }).join('');
+
+      const badgeHtml = photos.length > 1
+        ? '<span class="photo-badge">📷 ' + photos.length + ' photos</span>'
+        : '';
+
+      return '<div class="product-card">' +
+        '<div class="product-gallery">' +
+          '<div class="gallery-track">' + slidesHtml + '</div>' +
+          badgeHtml +
+        '</div>' +
+        '<div class="product-body">' +
+          '<span class="product-city">📍 ' + escapeHtml(item.city) + '</span>' +
+          '<h3 class="product-title">' + escapeHtml(item.title) + '</h3>' +
+          '<div class="product-price">' + formattedPrice + '</div>' +
+          '<p class="product-desc">' + escapeHtml(item.desc) + '</p>' +
+          '<div class="product-actions" style="flex-wrap:wrap;">' +
+            '<button type="button" onclick="ouvrirWhatsApp(\'' + item.whatsapp + '\', \'' + safeTitle + '\', \'' + formattedPrice + '\', \'' + safeCity + '\', \'' + item.id + '\')" class="btn-whatsapp" style="border:none; cursor:pointer; flex:1 1 100%; margin-bottom:6px;">💬 Commander sur WhatsApp</button>' +
+            '<button type="button" onclick="partagerSurWhatsApp(\'' + safeTitle + '\', \'' + formattedPrice + '\', \'' + safeCity + '\', \'' + item.id + '\')" style="flex:1; background:#128c7e; color:white; border:none; padding:8px; border-radius:6px; font-weight:600; font-size:0.82rem; cursor:pointer;">📤 Partager</button>' +
+            '<button type="button" onclick="copierNumero(\'' + item.whatsapp + '\')" style="background:#374151; color:white; border:none; padding:8px 12px; border-radius:6px; font-weight:600; font-size:0.82rem; cursor:pointer;">📋 N°</button>' +
+            (canDelete ? '<button class="btn-delete" onclick="deleteArticle(\'' + item.id + '\')">🗑️</button>' : '') +
+          '</div>' +
+        '</div>' +
+      '</div>';
+    }).join('');
+  }
+
+  function escapeHtml(text) {
+    if (!text) return "";
+    return String(text)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  refreshCatalog();
+</script>
+</body>
+</html>
