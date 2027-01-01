@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Amazon AI Côte d'Ivoire - Achat, Vente & Petites Annonces</title>
+  <title>Amazone AI Côte d'Ivoire - Achat, Vente & Petites Annonces</title>
 
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, Arial, sans-serif; }
@@ -81,16 +81,9 @@
       box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
       transition: background 0.15s ease;
     }
-    .btn-nav-page:hover {
-      background: #e68a00;
-    }
-    .btn-nav-prev {
-      background: #374151;
-      color: #ffffff;
-    }
-    .btn-nav-prev:hover {
-      background: #1f2937;
-    }
+    .btn-nav-page:hover { background: #e68a00; }
+    .btn-nav-prev { background: #374151; color: #ffffff; }
+    .btn-nav-prev:hover { background: #1f2937; }
     .page-indicator {
       font-weight: 700;
       font-size: 0.95rem;
@@ -233,22 +226,14 @@
       pointer-events: none;
       transition: opacity 0.6s ease-in-out;
     }
-    .ad-slide.active {
-      opacity: 1;
-      pointer-events: auto;
-    }
-    .ad-slide img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
+    .ad-slide.active { opacity: 1; pointer-events: auto; }
+    .ad-slide img { width: 100%; height: 100%; object-fit: cover; display: block; }
   </style>
 </head>
 <body>
 
 <header>
-  <a href="#" class="logo">Amazon AI <span>Côte d'Ivoire</span></a>
+  <a href="#" class="logo">Amazone AI <span>Côte d'Ivoire</span></a>
   <div class="header-actions">
     <button class="btn-header btn-publish" onclick="handlePublishClick()">+ Publier un article</button>
     <div id="auth-header">
@@ -259,7 +244,7 @@
 
 <div class="warning-ticker">
   <div class="warning-track">
-    ⚠️ AVERTISSEMENT SÉCURITÉ : Ne payez jamais d'avance (Mobile Money, dépôt ou frais de livraison) avant d'avoir vu et vérifié l'article en main propre dans un lieu public. Amazon AI met uniquement en relation acheteurs et vendeurs et décline toute responsabilité en cas d'arnaque ou de litige. Soyez vigilants ! ⚠️
+    ⚠️ AVERTISSEMENT SÉCURITÉ : Ne payez jamais d'avance (Mobile Money, dépôt ou frais de livraison) avant d'avoir vu et vérifié l'article en main propre dans un lieu public. Amazone AI met uniquement en relation acheteurs et vendeurs et décline toute responsabilité en cas d'arnaque ou de litige. Soyez vigilants ! ⚠️
   </div>
 </div>
 
@@ -289,7 +274,7 @@
 <!-- Pagination BAS -->
 <div id="pagination-bottom" class="pagination-wrapper" style="display:none;"></div>
 
-<!-- Modale Authentification (Google + Email) -->
+<!-- Modale Authentification (Google mobile + Email avec œil et confirmation) -->
 <div id="auth-modal" class="modal">
   <div class="modal-box">
     <button class="modal-close" onclick="closeModal('auth-modal')">&times;</button>
@@ -303,13 +288,13 @@
       Continuer avec Google (Sans mot de passe)
     </button>
 
-        <div style="display:flex; align-items:center; gap:10px; margin:16px 0; color:#9ca3af; font-size:0.8rem;">
+    <div style="display:flex; align-items:center; gap:10px; margin:16px 0; color:#9ca3af; font-size:0.8rem;">
       <hr style="flex:1; border:none; border-top:1px solid #e5e7eb;" />
       <span>OU PAR E-MAIL</span>
       <hr style="flex:1; border:none; border-top:1px solid #e5e7eb;" />
     </div>
 
-        <form id="auth-form" onsubmit="submitAuth(event)">
+    <form id="auth-form" onsubmit="submitAuth(event)">
       <div class="form-group" id="auth-name-group" style="display:none;">
         <label>Nom ou Boutique</label>
         <input type="text" id="auth-name" placeholder="Ex: Boutique Koffi" />
@@ -322,14 +307,14 @@
         <label>Mot de passe</label>
         <div style="position:relative;">
           <input type="password" id="auth-password" required minlength="6" placeholder="6 caractères minimum" style="padding-right:42px;" />
-          <button type="button" onclick="togglePasswordVisibility('auth-password', this)" style="position:absolute; right:10px; top:50%; transform:translateY(-50%); background:none; border:none; cursor:pointer; font-size:1.1rem;" title="Afficher/Masquer">👁️</button>
+          <button type="button" onclick="togglePasswordVisibility('auth-password', this)" style="position:absolute; right:10px; top:50%; transform:translateY(-50%); background:none; border:none; cursor:pointer; font-size:1.1rem;">👁️</button>
         </div>
       </div>
       <div class="form-group" id="auth-confirm-group" style="display:none;">
         <label>Confirmer le mot de passe (2e fois)</label>
         <div style="position:relative;">
           <input type="password" id="auth-password-confirm" minlength="6" placeholder="Retapez le même mot de passe" style="padding-right:42px;" />
-          <button type="button" onclick="togglePasswordVisibility('auth-password-confirm', this)" style="position:absolute; right:10px; top:50%; transform:translateY(-50%); background:none; border:none; cursor:pointer; font-size:1.1rem;" title="Afficher/Masquer">👁️</button>
+          <button type="button" onclick="togglePasswordVisibility('auth-password-confirm', this)" style="position:absolute; right:10px; top:50%; transform:translateY(-50%); background:none; border:none; cursor:pointer; font-size:1.1rem;">👁️</button>
         </div>
       </div>
       <button type="submit" id="auth-submit-btn" class="btn-submit">Se connecter avec E-mail</button>
@@ -378,7 +363,6 @@
     </form>
   </div>
 </div>
-
 <script>
   (function() {
     var base = "https://www." + "gstatic.com" + "/firebasejs/10.12.2/";
@@ -428,6 +412,7 @@
     { id: "demo-29", title: "Imprimante Multifonction Wi-Fi Epson EcoTank", price: 130000, whatsapp: "2250143214546", city: "Abidjan - Plateau", desc: "Impression, photocopie, scan. Réservoirs d'encre très économiques.", image: "" },
     { id: "demo-30", title: "Parfum Homme Dior Sauvage 100ml", price: 42000, whatsapp: "2250143214546", city: "Abidjan - Cocody", desc: "Authentique, longue tenue, scellé dans son coffret d'origine.", image: "" }
   ];
+
   let auth = null;
   let db = null;
   let currentUser = null;
@@ -452,6 +437,16 @@
     auth = firebase.auth();
     db = firebase.firestore();
 
+    auth.getRedirectResult().then(function(result) {
+      if (result && result.user) {
+        closeModal('auth-modal');
+      }
+    }).catch(function(error) {
+      if (error && error.code !== 'auth/popup-closed-by-user') {
+        alert("Erreur Google : " + error.message);
+      }
+    });
+
     auth.onAuthStateChanged(function(user) {
       currentUser = user;
       const authHeader = document.getElementById('auth-header');
@@ -473,23 +468,15 @@
     });
   }
 
-  function openModal(id) {
-    document.getElementById(id).classList.add('active');
-  }
-
-  function closeModal(id) {
-    document.getElementById(id).classList.remove('active');
-  }
+  function openModal(id) { document.getElementById(id).classList.add('active'); }
+  function closeModal(id) { document.getElementById(id).classList.remove('active'); }
 
   function handlePublishClick() {
-    if (!currentUser) {
-      openModal('auth-modal');
-    } else {
-      openModal('publish-modal');
-    }
+    if (!currentUser) openModal('auth-modal');
+    else openModal('publish-modal');
   }
 
-    function togglePasswordVisibility(inputId, btn) {
+  function togglePasswordVisibility(inputId, btn) {
     const input = document.getElementById(inputId);
     if (!input) return;
     if (input.type === "password") {
@@ -515,6 +502,24 @@
       confirmGroup.style.display = isSignUpMode ? "block" : "none";
       confirmInput.required = isSignUpMode;
       if (!isSignUpMode) confirmInput.value = "";
+    }
+  }
+
+  async function loginWithGoogle() {
+    if (!auth && typeof firebase !== 'undefined') initFirebaseApp();
+    if (!auth) return alert("Connexion Firebase en cours de chargement, réessayez dans 2 secondes.");
+    try {
+      const provider = new firebase.auth.GoogleAuthProvider();
+      provider.setCustomParameters({ prompt: 'select_account' });
+      const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+      if (isMobile) {
+        await auth.signInWithRedirect(provider);
+      } else {
+        await auth.signInWithPopup(provider);
+        closeModal('auth-modal');
+      }
+    } catch (error) {
+      alert("Erreur Google : " + error.message);
     }
   }
 
@@ -550,9 +555,7 @@
     }
   }
 
-  function logout() {
-    if (auth) auth.signOut();
-  }
+  function logout() { if (auth) auth.signOut(); }
 
   function compresserPhoto(file, maxLargeur, qualite) {
     return new Promise(function(resolve, reject) {
@@ -736,7 +739,7 @@
     ctx.fillText(shortTitle, 200, 125);
     ctx.fillStyle = '#ff9900';
     ctx.font = 'bold 13px Arial';
-    ctx.fillText('AMAZON AI • DISPONIBLE', 200, 175);
+    ctx.fillText('AMAZONE AI • DISPONIBLE', 200, 175);
     return canvas.toDataURL('image/png');
   }
 
@@ -752,7 +755,7 @@
   function ouvrirWhatsApp(numero, titre, prix, ville, id) {
     const propre = formaterNumeroWhatsApp(numero);
     const lienArticle = window.location.origin + window.location.pathname + '?article=' + encodeURIComponent(id);
-    const texte = 'Bonjour, je viens de voir votre annonce sur *Amazon AI* :\n' +
+    const texte = 'Bonjour, je viens de voir votre annonce sur *Amazone AI* :\n' +
       '📦 *Article :* ' + titre + '\n' +
       '💰 *Prix :* ' + prix + '\n' +
       '📍 *Lieu :* ' + ville + '\n' +
@@ -763,7 +766,7 @@
 
   function partagerSurWhatsApp(titre, prix, ville, id) {
     const lienArticle = window.location.origin + window.location.pathname + '?article=' + encodeURIComponent(id);
-    const texte = "🔥 Regarde cette offre sur *Amazon AI Côte d'Ivoire* :\n" +
+    const texte = "🔥 Regarde cette offre sur *Amazone AI Côte d'Ivoire* :\n" +
       '📦 ' + titre + '\n' +
       '💰 ' + prix + ' (' + ville + ')\n' +
       "👉 Voir l'annonce : " + lienArticle;
@@ -883,7 +886,7 @@
 
     const btn = document.createElement('a');
     btn.id = 'btn-contact-admin-ci';
-    btn.href = 'https://' + 'wa.me/2250143214546?text=' + encodeURIComponent("Bonjour Admin Amazon AI Côte d'Ivoire, j'ai besoin d'aide.");
+    btn.href = 'https://' + 'wa.me/2250143214546?text=' + encodeURIComponent("Bonjour Admin Amazone AI Côte d'Ivoire, j'ai besoin d'aide.");
     btn.target = '_blank';
     btn.textContent = '💬 Contacter';
     btn.style.cssText = 'background:#25D366; color:#ffffff; text-decoration:none; padding:5px 11px; border-radius:6px; font-size:0.82rem; font-weight:700; display:inline-flex; align-items:center; gap:5px; margin-left:10px; vertical-align:middle; box-shadow:0 1px 4px rgba(0,0,0,0.2);';
@@ -934,14 +937,14 @@
 
     topWrap.appendChild(creerSlider([
       { bg: '#b91c1c', texte: "🔥 Promo Flash : Livraison rapide en Côte d'Ivoire !" },
-      { bg: '#047857', texte: "📢 Vendez vos articles gratuitement sur Amazon AI !" }
+      { bg: '#047857', texte: "📢 Vendez vos articles gratuitement sur Amazone AI !" }
     ]));
     topWrap.appendChild(creerSlider([
       { bg: '#1d4ed8', texte: "📱 Téléphones & Accessoires à prix imbattables" },
       { bg: '#d97706', texte: "💼 Réservez cet espace pub (350×50) ici !" }
     ]));
     bottomWrap.appendChild(creerSlider([
-      { bg: '#111827', texte: "⭐ Partenaire Officiel Amazon AI Côte d'Ivoire" },
+      { bg: '#111827', texte: "⭐ Partenaire Officiel Amazone AI Côte d'Ivoire" },
       { bg: '#7c3aed', texte: "🚀 Boostez votre boutique dès aujourd'hui !" }
     ]));
 
