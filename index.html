@@ -1089,8 +1089,8 @@ function renderArticles(optionalList) {
       return '<img src="' + src + '" alt="' + escapeHtml(item.title) + '" onerror="this.onerror=null;this.src=\'' + fallbackCanvas + '\';">';
     }).join('');
 
-    const badgeHtml = photos.length > 1
-      ? '<span class="photo-badge">📷 ' + photos.length + ' photos</span>'
+        const badgeHtml = photos.length > 1
+      ? '<span class="photo-badge">⬅️ Glissez • 📷 ' + photos.length + ' photos ➡️</span>'
       : '';
 
     return '<div class="product-card">' +
