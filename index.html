@@ -1102,8 +1102,9 @@ const isOwner = currentUser && (item.userId === currentUser.uid || isAdmin);
       ? item.images
       : (item.image && item.image.length > 35 ? [item.image] : [fallbackCanvas]);
 
-    const slidesHtml = photos.map(function(src) {
-      return '<img src="' + src + '" alt="' + escapeHtml(item.title) + '" onerror="this.onerror=null;this.src=\'' + fallbackCanvas + '\';">';
+        const photosJson = encodeURIComponent(JSON.stringify(photos));
+    const slidesHtml = photos.map(function(src, idx) {
+      return '<img src="' + src + '" alt="' + escapeHtml(item.title) + '" onclick="ouvrirZoomGalerie(\'' + photosJson + '\', ' + idx + ')" style="cursor:zoom-in;" title="Cliquez pour agrandir" onerror="this.onerror=null;this.src=\'' + fallbackCanvas + '\';">';
     }).join('');
 
     const badgeHtml = photos.length > 1
@@ -1302,6 +1303,78 @@ const btnContacter = document.querySelector('.btn-contact-top');
 if (btnContacter) {
   btnContacter.removeAttribute('target');
   btnContacter.href = 'whatsapp://send?phone=2250143214546&text=' + encodeURIComponent("Bonjour Admin Mazone Shop Côte d'Ivoire, j'ai besoin d'aide.");
+}
+let zoomPhotosList = [];
+let zoomCurrentIndex = 0;
+let zoomTouchStartX = 0;
+
+function ouvrirZoomGalerie(photosEncoded, startIndex) {
+  try {
+    zoomPhotosList = JSON.parse(decodeURIComponent(photosEncoded));
+  } catch (e) {
+    return;
+  }
+  if (!Array.isArray(zoomPhotosList) || zoomPhotosList.length === 0) return;
+  zoomCurrentIndex = startIndex || 0;
+
+  let zoomModal = document.getElementById('mazone-zoom-modal');
+  if (!zoomModal) {
+    zoomModal = document.createElement('div');
+    zoomModal.id = 'mazone-zoom-modal';
+    zoomModal.style.cssText = 'display:none; position:fixed; inset:0; background:rgba(0,0,0,0.94); z-index:10000; align-items:center; justify-content:center; padding:15px; user-select:none;';
+    zoomModal.onclick = function(e) {
+      if (e.target === zoomModal) fermerZoomGalerie();
+    };
+
+    zoomModal.ontouchstart = function(e) {
+      zoomTouchStartX = e.changedTouches[0].screenX;
+    };
+    zoomModal.ontouchend = function(e) {
+      const diff = e.changedTouches[0].screenX - zoomTouchStartX;
+      if (diff > 45) changerZoomPhoto(-1);
+      if (diff < -45) changerZoomPhoto(1);
+    };
+
+    zoomModal.innerHTML =
+      '<button type="button" onclick="fermerZoomGalerie()" style="position:fixed; top:15px; right:15px; background:#ef4444; color:#ffffff; border:none; border-radius:8px; padding:8px 14px; font-weight:bold; font-size:15px; cursor:pointer; z-index:10002;">✕ Fermer</button>' +
+      '<div id="mazone-zoom-counter" style="position:fixed; top:18px; left:18px; color:#ffffff; background:rgba(255,255,255,0.15); padding:5px 12px; border-radius:20px; font-family:sans-serif; font-size:13px; font-weight:bold; z-index:10002;"></div>' +
+      '<button type="button" id="mazone-zoom-prev" onclick="changerZoomPhoto(-1)" style="position:fixed; left:12px; top:50%; transform:translateY(-50%); background:rgba(255,255,255,0.2); color:#ffffff; border:none; border-radius:50%; width:44px; height:44px; font-size:22px; font-weight:bold; cursor:pointer; z-index:10002;">❮</button>' +
+      '<img id="mazone-zoom-img" src="" alt="Agrandissement" style="max-width:92%; max-height:86vh; object-fit:contain; border-radius:8px; box-shadow:0 4px 25px rgba(0,0,0,0.6);">' +
+      '<button type="button" id="mazone-zoom-next" onclick="changerZoomPhoto(1)" style="position:fixed; right:12px; top:50%; transform:translateY(-50%); background:rgba(255,255,255,0.2); color:#ffffff; border:none; border-radius:50%; width:44px; height:44px; font-size:22px; font-weight:bold; cursor:pointer; z-index:10002;">❯</button>';
+
+    document.body.appendChild(zoomModal);
+  }
+
+  zoomModal.style.display = 'flex';
+  afficherPhotoZoom();
+}
+
+function afficherPhotoZoom() {
+  const img = document.getElementById('mazone-zoom-img');
+  const counter = document.getElementById('mazone-zoom-counter');
+  const prevBtn = document.getElementById('mazone-zoom-prev');
+  const nextBtn = document.getElementById('mazone-zoom-next');
+  const total = zoomPhotosList.length;
+
+  if (img) img.src = zoomPhotosList[zoomCurrentIndex];
+  if (counter) {
+    counter.textContent = (zoomCurrentIndex + 1) + ' / ' + total;
+    counter.style.display = total > 1 ? 'block' : 'none';
+  }
+  if (prevBtn) prevBtn.style.display = total > 1 ? 'block' : 'none';
+  if (nextBtn) nextBtn.style.display = total > 1 ? 'block' : 'none';
+}
+
+function changerZoomPhoto(direction) {
+  const total = zoomPhotosList.length;
+  if (total <= 1) return;
+  zoomCurrentIndex = (zoomCurrentIndex + direction + total) % total;
+  afficherPhotoZoom();
+}
+
+function fermerZoomGalerie() {
+  const zoomModal = document.getElementById('mazone-zoom-modal');
+  if (zoomModal) zoomModal.style.display = 'none';
 }
 
 refreshCatalog();
