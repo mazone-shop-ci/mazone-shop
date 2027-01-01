@@ -58,6 +58,49 @@
       border-radius: 8px; font-size: 0.95rem; background: white;
     }
 
+    /* Pagination Haut & Bas (Précédent / Suivant) */
+    .pagination-wrapper {
+      max-width: 1200px;
+      margin: 18px auto;
+      padding: 0 16px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .btn-nav-page {
+      background: #ff9900;
+      color: #111827;
+      border: none;
+      padding: 10px 22px;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+      transition: background 0.15s ease;
+    }
+    .btn-nav-page:hover {
+      background: #e68a00;
+    }
+    .btn-nav-prev {
+      background: #374151;
+      color: #ffffff;
+    }
+    .btn-nav-prev:hover {
+      background: #1f2937;
+    }
+    .page-indicator {
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: #1f2937;
+      background: #ffffff;
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid #e5e7eb;
+    }
+
     /* Grille d'articles */
     .grid {
       max-width: 1200px; margin: 0 auto; padding: 0 16px;
@@ -146,84 +189,6 @@
       width: 100%; background: #ff9900; color: #111827; border: none; padding: 12px;
       border-radius: 6px; font-weight: 700; font-size: 0.95rem; cursor: pointer; margin-top: 6px;
     }
-  /* Espaces publicitaires en boucle 350x50 */
-.ads-top-container {
-  max-width: 1200px;
-  margin: 14px auto;
-  padding: 0 16px;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 16px;
-  flex-wrap: wrap;
-}
-
-.ads-bottom-container {
-  max-width: 1200px;
-  margin: 24px auto;
-  padding: 0 16px;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-}
-
-.ad-slider-350x50 {
-  position: relative;
-  width: 350px;
-  max-width: 100%;
-  height: 50px;
-  background: #1f2937;
-  border-radius: 6px;
-  overflow: hidden;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
-}
-
-.ad-slide {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  text-decoration: none;
-  color: #ffffff;
-  font-size: 0.85rem;
-  font-weight: 700;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.6s ease-in-out;
-}
-
-.ad-slide.active {
-  opacity: 1;
-  pointer-events: auto;
-}
-
-.ad-slide img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-    /* Bouton Voir Plus */
-    .load-more-wrapper {
-      text-align: center;
-      margin: 26px auto 10px;
-      padding: 0 16px;
-    }
-    .btn-load-more {
-      background: #ff9900;
-      color: #111827;
-      border: none;
-      padding: 12px 28px;
-      border-radius: 8px;
-      font-size: 0.95rem;
-      font-weight: 700;
-      cursor: pointer;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
-    }
-    .btn-load-more:hover {
-      background: #e68a00;
-    }
 
     /* Espaces publicitaires en boucle 350x50 */
     .ads-top-container {
@@ -278,13 +243,12 @@
       object-fit: cover;
       display: block;
     }
-
-</style>
+  </style>
 </head>
 <body>
 
 <header>
-  <a href="#" class="logo">Amazon AI <span>Côte d'Ivoire</span></a
+  <a href="#" class="logo">Amazon AI <span>Côte d'Ivoire</span></a>
   <div class="header-actions">
     <button class="btn-header btn-publish" onclick="handlePublishClick()">+ Publier un article</button>
     <div id="auth-header">
@@ -316,7 +280,14 @@
   </select>
 </div>
 
+<!-- Pagination HAUT -->
+<div id="pagination-top" class="pagination-wrapper" style="display:none;"></div>
+
+<!-- Grille d'articles -->
 <div id="articles-grid" class="grid"></div>
+
+<!-- Pagination BAS -->
+<div id="pagination-bottom" class="pagination-wrapper" style="display:none;"></div>
 
 <!-- Modale Authentification (Google + Email) -->
 <div id="auth-modal" class="modal">
@@ -325,6 +296,8 @@
     <h2 id="auth-modal-title" style="margin-bottom:6px; text-align:center;">Espace Vendeur</h2>
     <p style="font-size:0.85rem; color:#6b7280; text-align:center; margin-bottom:16px;">
       Connectez-vous en 1 clic pour publier ou gérer vos articles
+    </p>
+
     </p>
 
     <button type="button" onclick="loginWithGoogle()" style="width:100%; background:#ffffff; color:#111827; border:1px solid #d1d5db; padding:12px; border-radius:8px; font-weight:700; font-size:0.95rem; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:10px; box-shadow:0 1px 3px rgba(0,0,0,0.08);">
@@ -401,7 +374,7 @@
 <script>
   // Chargement sécurisé des 3 scripts Firebase sans coupure d'URL
   (function() {
-    var base = "https://www.gstatic.com/firebasejs/10.12.2/";
+    var base = "https://gstatic.com";
     var files = ["firebase-app-compat.js", "firebase-auth-compat.js", "firebase-firestore-compat.js"];
     var loaded = 0;
     files.forEach(function(f) {
@@ -641,7 +614,6 @@
         userId: currentUser.uid,
         createdAt: firebase.firestore.FieldValue.serverTimestamp()
       });
-
       closeModal('publish-modal');
       document.getElementById('publish-form').reset();
       selectedPhotosBase64 = [];
@@ -665,9 +637,18 @@
     }
   }
 
-      const ARTICLES_PAR_PAGE = 20;
+  const ARTICLES_PAR_PAGE = 20;
   let currentPage = 1;
   let currentFilteredList = [];
+  let isSingleArticleView = false;
+
+  function revenirAuCatalogue() {
+    isSingleArticleView = false;
+    if (window.history && window.history.replaceState) {
+      window.history.replaceState({}, document.title, window.location.pathname);
+    }
+    filterArticles();
+  }
 
   function refreshCatalog() {
     allArticles = firebaseItems.concat(demoArticles);
@@ -676,16 +657,19 @@
     if (articlePartageId) {
       const trouve = allArticles.filter(function(a) { return a.id === articlePartageId; });
       if (trouve.length > 0) {
+        isSingleArticleView = true;
         currentFilteredList = trouve;
         currentPage = 1;
         renderArticles();
         return;
       }
     }
+    isSingleArticleView = false;
     filterArticles();
   }
 
   function filterArticles() {
+    isSingleArticleView = false;
     const queryText = (document.getElementById('search-input').value || "").toLowerCase().trim();
     const cityFilter = (document.getElementById('city-filter').value || "").toLowerCase().trim();
 
@@ -705,9 +689,9 @@
   function changerPage(nouvellePage) {
     currentPage = nouvellePage;
     renderArticles();
-    const grid = document.getElementById('articles-grid');
-    if (grid) {
-      grid.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    const topNav = document.getElementById('pagination-top');
+    if (topNav) {
+      topNav.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
   }
 
@@ -782,19 +766,14 @@
       currentPage = 1;
     }
     const grid = document.getElementById('articles-grid');
+    const topBox = document.getElementById('pagination-top');
+    const bottomBox = document.getElementById('pagination-bottom');
     if (!grid) return;
-
-    let loadMoreBox = document.getElementById('load-more-box');
-    if (!loadMoreBox) {
-      loadMoreBox = document.createElement('div');
-      loadMoreBox.id = 'load-more-box';
-      loadMoreBox.className = 'load-more-wrapper';
-      grid.parentNode.insertBefore(loadMoreBox, grid.nextSibling);
-    }
 
     if (currentFilteredList.length === 0) {
       grid.innerHTML = '<p style="grid-column:1/-1; text-align:center; padding:40px; color:#6b7280;">Aucun article trouvé pour cette recherche.</p>';
-      loadMoreBox.innerHTML = '';
+      if (topBox) { topBox.innerHTML = ''; topBox.style.display = 'none'; }
+      if (bottomBox) { bottomBox.innerHTML = ''; bottomBox.style.display = 'none'; }
       return;
     }
 
@@ -845,19 +824,26 @@
       '</div>';
     }).join('');
 
-    if (totalPages > 1) {
-      let navHtml = '<div style="display:flex; justify-content:center; align-items:center; gap:10px; flex-wrap:wrap;">';
+    let navHtml = '';
+    if (isSingleArticleView) {
+      navHtml = '<button type="button" class="btn-nav-page btn-nav-prev" onclick="revenirAuCatalogue()">⬅️ Précédent (Tous les articles)</button>';
+    } else if (totalPages > 1) {
       if (currentPage > 1) {
-        navHtml += '<button type="button" class="btn-load-more" style="background:#374151; color:#ffffff;" onclick="changerPage(' + (currentPage - 1) + ')">⬅️ Précédent</button>';
+        navHtml += '<button type="button" class="btn-nav-page btn-nav-prev" onclick="changerPage(' + (currentPage - 1) + ')">⬅️ Précédent</button>';
       }
-      navHtml += '<span style="font-weight:700; font-size:0.95rem; color:#1f2937;">Page ' + currentPage + ' / ' + totalPages + '</span>';
+      navHtml += '<span class="page-indicator">Page ' + currentPage + ' / ' + totalPages + '</span>';
       if (currentPage < totalPages) {
-        navHtml += '<button type="button" class="btn-load-more" onclick="changerPage(' + (currentPage + 1) + ')">Voir plus (Page ' + (currentPage + 1) + ') ➡️</button>';
+        navHtml += '<button type="button" class="btn-nav-page" onclick="changerPage(' + (currentPage + 1) + ')">Suivant ➡️</button>';
       }
-      navHtml += '</div>';
-      loadMoreBox.innerHTML = navHtml;
-    } else {
-      loadMoreBox.innerHTML = '';
+    }
+
+    if (topBox) {
+      topBox.innerHTML = navHtml;
+      topBox.style.display = navHtml ? 'flex' : 'none';
+    }
+    if (bottomBox) {
+      bottomBox.innerHTML = navHtml;
+      bottomBox.style.display = navHtml ? 'flex' : 'none';
     }
   }
 
@@ -924,9 +910,11 @@
         '</div>' +
       '</div>';
 
-    grid.insertAdjacentHTML('beforebegin', topHtml);
-    const afterTarget = document.getElementById('load-more-box') || grid;
-    afterTarget.insertAdjacentHTML('afterend', bottomHtml);
+    const topInsertTarget = document.getElementById('pagination-top') || grid;
+    topInsertTarget.insertAdjacentHTML('beforebegin', topHtml);
+
+    const bottomInsertTarget = document.getElementById('pagination-bottom') || grid;
+    bottomInsertTarget.insertAdjacentHTML('afterend', bottomHtml);
 
     const sliders = document.querySelectorAll('.ad-slider-350x50');
     sliders.forEach(function(slider) {
