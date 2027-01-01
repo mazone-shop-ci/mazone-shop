@@ -298,14 +298,12 @@
       Connectez-vous en 1 clic pour publier ou gérer vos articles
     </p>
 
-    </p>
-
     <button type="button" onclick="loginWithGoogle()" style="width:100%; background:#ffffff; color:#111827; border:1px solid #d1d5db; padding:12px; border-radius:8px; font-weight:700; font-size:0.95rem; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:10px; box-shadow:0 1px 3px rgba(0,0,0,0.08);">
       <span style="font-size:1.1rem; font-weight:900; color:#4285F4;">G</span>
       Continuer avec Google (Sans mot de passe)
     </button>
 
-    <div style="display:flex; align-items:center; gap:10px; margin:16px 0; color:#9ca3af; font-size:0.8rem;">
+        <div style="display:flex; align-items:center; gap:10px; margin:16px 0; color:#9ca3af; font-size:0.8rem;">
       <hr style="flex:1; border:none; border-top:1px solid #e5e7eb;" />
       <span>OU PAR E-MAIL</span>
       <hr style="flex:1; border:none; border-top:1px solid #e5e7eb;" />
@@ -372,9 +370,8 @@
 </div>
 
 <script>
-  // Chargement sécurisé des 3 scripts Firebase sans coupure d'URL
   (function() {
-    var base = "https://gstatic.com";
+    var base = "https://www." + "gstatic.com" + "/firebasejs/10.12.2/";
     var files = ["firebase-app-compat.js", "firebase-auth-compat.js", "firebase-firestore-compat.js"];
     var loaded = 0;
     files.forEach(function(f) {
@@ -421,7 +418,6 @@
     { id: "demo-29", title: "Imprimante Multifonction Wi-Fi Epson EcoTank", price: 130000, whatsapp: "2250143214546", city: "Abidjan - Plateau", desc: "Impression, photocopie, scan. Réservoirs d'encre très économiques.", image: "" },
     { id: "demo-30", title: "Parfum Homme Dior Sauvage 100ml", price: 42000, whatsapp: "2250143214546", city: "Abidjan - Cocody", desc: "Authentique, longue tenue, scellé dans son coffret d'origine.", image: "" }
   ];
-
   let auth = null;
   let db = null;
   let currentUser = null;
@@ -636,7 +632,6 @@
       alert("Erreur : " + error.message);
     }
   }
-
   const ARTICLES_PAR_PAGE = 20;
   let currentPage = 1;
   let currentFilteredList = [];
@@ -890,31 +885,47 @@
 
     const waAdmin = 'https://' + 'wa.me/2250143214546';
 
-    const topHtml =
-      '<div id="ads-top-wrapper" class="ads-top-container">' +
-        '<div class="ad-slider-350x50">' +
-          '<a href="' + waAdmin + '" target="_blank" class="ad-slide active" style="background:#b91c1c;">🔥 Promo Flash : Livraison rapide en Côte d\'Ivoire !</a>' +
-          '<a href="' + waAdmin + '" target="_blank" class="ad-slide" style="background:#047857;">📢 Vendez vos articles gratuitement sur Amazon AI !</a>' +
-        '</div>' +
-        '<div class="ad-slider-350x50">' +
-          '<a href="' + waAdmin + '" target="_blank" class="ad-slide active" style="background:#1d4ed8;">📱 Téléphones & Accessoires à prix imbattables</a>' +
-          '<a href="' + waAdmin + '" target="_blank" class="ad-slide" style="background:#d97706;">💼 Réservez cet espace pub (350×50) ici !</a>' +
-        '</div>' +
-      '</div>';
+    const topWrap = document.createElement('div');
+    topWrap.id = 'ads-top-wrapper';
+    topWrap.className = 'ads-top-container';
 
-    const bottomHtml =
-      '<div id="ads-bottom-wrapper" class="ads-bottom-container">' +
-        '<div class="ad-slider-350x50">' +
-          '<a href="' + waAdmin + '" target="_blank" class="ad-slide active" style="background:#111827;">⭐ Partenaire Officiel Amazon AI Côte d\'Ivoire</a>' +
-          '<a href="' + waAdmin + '" target="_blank" class="ad-slide" style="background:#7c3aed;">🚀 Boostez votre boutique dès aujourd\'hui !</a>' +
-        '</div>' +
-      '</div>';
+    const bottomWrap = document.createElement('div');
+    bottomWrap.id = 'ads-bottom-wrapper';
+    bottomWrap.className = 'ads-bottom-container';
+
+    function creerSlider(annonces) {
+      const box = document.createElement('div');
+      box.className = 'ad-slider-350x50';
+      annonces.forEach(function(item, idx) {
+        const link = document.createElement('a');
+        link.href = waAdmin;
+        link.target = '_blank';
+        link.className = idx === 0 ? 'ad-slide active' : 'ad-slide';
+        link.style.background = item.bg;
+        link.textContent = item.texte;
+        box.appendChild(link);
+      });
+      return box;
+    }
+
+    topWrap.appendChild(creerSlider([
+      { bg: '#b91c1c', texte: "🔥 Promo Flash : Livraison rapide en Côte d'Ivoire !" },
+      { bg: '#047857', texte: "📢 Vendez vos articles gratuitement sur Amazon AI !" }
+    ]));
+    topWrap.appendChild(creerSlider([
+      { bg: '#1d4ed8', texte: "📱 Téléphones & Accessoires à prix imbattables" },
+      { bg: '#d97706', texte: "💼 Réservez cet espace pub (350×50) ici !" }
+    ]));
+    bottomWrap.appendChild(creerSlider([
+      { bg: '#111827', texte: "⭐ Partenaire Officiel Amazon AI Côte d'Ivoire" },
+      { bg: '#7c3aed', texte: "🚀 Boostez votre boutique dès aujourd'hui !" }
+    ]));
 
     const topInsertTarget = document.getElementById('pagination-top') || grid;
-    topInsertTarget.insertAdjacentHTML('beforebegin', topHtml);
+    topInsertTarget.parentNode.insertBefore(topWrap, topInsertTarget);
 
     const bottomInsertTarget = document.getElementById('pagination-bottom') || grid;
-    bottomInsertTarget.insertAdjacentHTML('afterend', bottomHtml);
+    bottomInsertTarget.parentNode.insertBefore(bottomWrap, bottomInsertTarget.nextSibling);
 
     const sliders = document.querySelectorAll('.ad-slider-350x50');
     sliders.forEach(function(slider) {
