@@ -1046,6 +1046,22 @@ function copierNumero(numero) {
   });
 }
 
+function signalerArticle(titre, prix, ville, whatsappVendeur, id) {
+  const confirmation = confirm("Voulez-vous signaler cette annonce à l'administration de Mazone Shop CI ?");
+  if (!confirmation) return;
+
+  const lienArticle = window.location.origin + window.location.pathname + '?article=' + encodeURIComponent(id);
+  const texte = "🚨 *SIGNALEMENT D'ANNONCE — Mazone Shop CI*\n\n" +
+    "📦 *Article :* " + titre + "\n" +
+    "💰 *Prix :* " + prix + "\n" +
+    "📍 *Ville :* " + ville + "\n" +
+    "📞 *Vendeur :* " + (whatsappVendeur || "Non renseigné") + "\n" +
+    "🔗 *Lien :* " + lienArticle + "\n\n" +
+    "⚠️ *Motif du signalement :* (précisez ici : arnaque, faux produit, numéro invalide...)";
+
+  window.location.href = 'whatsapp://send?phone=2250143214546&text=' + encodeURIComponent(texte);
+}
+
 function renderArticles(optionalList) {
   if (Array.isArray(optionalList)) {
     currentFilteredList = optionalList;
@@ -1076,7 +1092,8 @@ function renderArticles(optionalList) {
 
   grid.innerHTML = articlesToShow.map(function(item) {
     const formattedPrice = Number(item.price).toLocaleString('fr-FR') + ' FCFA';
-    const isOwner = item.isFirebase && currentUser && item.userId === currentUser.uid;
+    const isAdmin = currentUser && currentUser.email === "samytraore10@gmail.com";
+    const isOwner = item.isFirebase && currentUser && (item.userId === currentUser.uid || isAdmin);
     const safeTitle = escapeHtml(item.title).replace(/'/g, "\\'");
     const safeCity = escapeHtml(item.city || "Côte d'Ivoire").replace(/'/g, "\\'");
     const fallbackCanvas = createProductCanvas(item.title, item.city);
@@ -1110,6 +1127,7 @@ function renderArticles(optionalList) {
           '<button type="button" onclick="ouvrirWhatsApp(\'' + item.whatsapp + '\', \'' + safeTitle + '\', \'' + formattedPrice + '\', \'' + safeCity + '\', \'' + item.id + '\')" class="btn-whatsapp">💬 Contacter le vendeur</button>' +
           '<button type="button" onclick="partagerSurWhatsApp(\'' + safeTitle + '\', \'' + formattedPrice + '\', \'' + safeCity + '\', \'' + item.id + '\')" style="flex:1; background:#128c7e; color:white; border:none; padding:8px; border-radius:6px; font-weight:600; font-size:0.82rem; cursor:pointer;">📤 Partager</button>' +
           '<button type="button" onclick="copierNumero(\'' + item.whatsapp + '\')" style="background:#374151; color:white; border:none; padding:8px 10px; border-radius:6px; font-weight:600; font-size:0.82rem; cursor:pointer;">📋 N°</button>' +
+          '<button type="button" onclick="signalerArticle(\'' + safeTitle + '\', \'' + formattedPrice + '\', \'' + safeCity + '\', \'' + (item.whatsapp || '') + '\', \'' + item.id + '\')" title="Signaler cette annonce" style="background:#fee2e2; color:#b91c1c; border:1px solid #fecaca; padding:8px 10px; border-radius:6px; font-weight:600; font-size:0.82rem; cursor:pointer;">🚨 Signaler</button>' +
           (isOwner ? '<button type="button" class="btn-edit" onclick="openEditModal(\'' + item.id + '\')">✏️ Modifier</button>' : '') +
           (isOwner ? '<button type="button" class="btn-delete" onclick="deleteArticle(\'' + item.id + '\')">🗑️</button>' : '') +
         '</div>' +
