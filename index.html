@@ -998,26 +998,19 @@
 
   function formaterNumeroWhatsApp(numero) {
   if (!numero) return '';
-  // Garde uniquement les chiffres (supprime espaces, +, tirets)
   let propre = String(numero).replace(/\D/g, '');
-  
-  // Si le numéro commence par 00225, on enlève les deux zéros
   if (propre.startsWith('00225')) {
     propre = propre.slice(2);
   }
-  
-  // Si le vendeur a mis 10 chiffres (ex: 0700000000), on ajoute 225 devant
   if (propre.length === 10) {
     propre = '225' + propre;
   }
-  
   return propre;
 }
 
 function ouvrirWhatsApp(numero, titre, prix, ville, id) {
   const propre = formaterNumeroWhatsApp(numero);
 
-  // Vérifie que le numéro final est bien valide (225 + 10 chiffres = 13 chiffres)
   if (!propre || propre.length < 13) {
     alert("Le numéro WhatsApp de ce vendeur est invalide ou incomplet.");
     return;
@@ -1031,193 +1024,196 @@ function ouvrirWhatsApp(numero, titre, prix, ville, id) {
     '🔗 ' + lienArticle + '\n\n' +
     'Est-il toujours disponible ?';
 
-  const url = 'https://wa.me' + propre + '?text=' + encodeURIComponent(texte);
-  
-  // Sur téléphone, window.location.href ouvre l'application WhatsApp plus facilement que window.open
-  window.location.href = url;
+  window.location.href = 'whatsapp://send?phone=' + propre + '&text=' + encodeURIComponent(texte);
 }
 
-  function partagerSurWhatsApp(titre, prix, ville, id) {
-    const lienArticle = window.location.origin + window.location.pathname + '?article=' + encodeURIComponent(id);
-    const texte = "🔥 Regarde cette offre sur *Mazone Shop Côte d'Ivoire* :\n" +
-      '📦 ' + titre + '\n' +
-      '💰 ' + prix + ' (' + ville + ')\n' +
-      "👉 Voir l'annonce : " + lienArticle;
-    window.open('https://' + 'wa.me/?text=' + encodeURIComponent(texte), '_blank');
+function partagerSurWhatsApp(titre, prix, ville, id) {
+  const lienArticle = window.location.origin + window.location.pathname + '?article=' + encodeURIComponent(id);
+  const texte = "🔥 Regarde cette offre sur *Mazone Shop Côte d'Ivoire* :\n" +
+    '📦 ' + titre + '\n' +
+    '💰 ' + prix + ' (' + ville + ')\n' +
+    "👉 Voir l'annonce : " + lienArticle;
+
+  window.location.href = 'whatsapp://send?text=' + encodeURIComponent(texte);
+}
+
+function copierNumero(numero) {
+  const propre = formaterNumeroWhatsApp(numero);
+  navigator.clipboard.writeText(propre).then(function() {
+    alert("📋 Numéro copié : " + propre);
+  }).catch(function() {
+    prompt("Copiez le numéro du vendeur :", propre);
+  });
+}
+
+function renderArticles(optionalList) {
+  if (Array.isArray(optionalList)) {
+    currentFilteredList = optionalList;
+    currentPage = 1;
+  }
+  const grid = document.getElementById('articles-grid');
+  const topBox = document.getElementById('pagination-top');
+  const bottomBox = document.getElementById('pagination-bottom');
+  if (!grid) return;
+
+  if (currentFilteredList.length === 0) {
+    const emptyMsg = showOnlyMyPosts
+      ? "Vous n'avez pas encore publié d'article. Cliquez sur « + Publier un article » pour commencer !"
+      : "Aucun article trouvé pour cette recherche.";
+    grid.innerHTML = '<p style="grid-column:1/-1; text-align:center; padding:40px; color:#6b7280;">' + emptyMsg + '</p>';
+    if (topBox) { topBox.innerHTML = ''; topBox.style.display = 'none'; }
+    if (bottomBox) { bottomBox.innerHTML = ''; bottomBox.style.display = 'none'; }
+    return;
   }
 
-  function copierNumero(numero) {
-    const propre = formaterNumeroWhatsApp(numero);
-    navigator.clipboard.writeText(propre).then(function() {
-      alert("📋 Numéro copié : " + propre);
-    }).catch(function() {
-      prompt("Copiez le numéro du vendeur :", propre);
-    });
-  }
+  const totalPages = Math.ceil(currentFilteredList.length / ARTICLES_PAR_PAGE);
+  if (currentPage > totalPages) currentPage = totalPages;
+  if (currentPage < 1) currentPage = 1;
 
-  function renderArticles(optionalList) {
-    if (Array.isArray(optionalList)) {
-      currentFilteredList = optionalList;
-      currentPage = 1;
-    }
-    const grid = document.getElementById('articles-grid');
-    const topBox = document.getElementById('pagination-top');
-    const bottomBox = document.getElementById('pagination-bottom');
-    if (!grid) return;
+  const debut = (currentPage - 1) * ARTICLES_PAR_PAGE;
+  const fin = debut + ARTICLES_PAR_PAGE;
+  const articlesToShow = currentFilteredList.slice(debut, fin);
 
-    if (currentFilteredList.length === 0) {
-      const emptyMsg = showOnlyMyPosts
-        ? "Vous n'avez pas encore publié d'article. Cliquez sur « + Publier un article » pour commencer !"
-        : "Aucun article trouvé pour cette recherche.";
-      grid.innerHTML = '<p style="grid-column:1/-1; text-align:center; padding:40px; color:#6b7280;">' + emptyMsg + '</p>';
-      if (topBox) { topBox.innerHTML = ''; topBox.style.display = 'none'; }
-      if (bottomBox) { bottomBox.innerHTML = ''; bottomBox.style.display = 'none'; }
-      return;
-    }
+  grid.innerHTML = articlesToShow.map(function(item) {
+    const formattedPrice = Number(item.price).toLocaleString('fr-FR') + ' FCFA';
+    const isOwner = item.isFirebase && currentUser && item.userId === currentUser.uid;
+    const safeTitle = escapeHtml(item.title).replace(/'/g, "\\'");
+    const safeCity = escapeHtml(item.city || "Côte d'Ivoire").replace(/'/g, "\\'");
+    const fallbackCanvas = createProductCanvas(item.title, item.city);
 
-    const totalPages = Math.ceil(currentFilteredList.length / ARTICLES_PAR_PAGE);
-    if (currentPage > totalPages) currentPage = totalPages;
-    if (currentPage < 1) currentPage = 1;
+    const photos = (Array.isArray(item.images) && item.images.length > 0)
+      ? item.images
+      : (item.image && item.image.length > 35 ? [item.image] : [fallbackCanvas]);
 
-    const debut = (currentPage - 1) * ARTICLES_PAR_PAGE;
-    const fin = debut + ARTICLES_PAR_PAGE;
-    const articlesToShow = currentFilteredList.slice(debut, fin);
-
-    grid.innerHTML = articlesToShow.map(function(item) {
-      const formattedPrice = Number(item.price).toLocaleString('fr-FR') + ' FCFA';
-      const isOwner = item.isFirebase && currentUser && item.userId === currentUser.uid;
-      const safeTitle = escapeHtml(item.title).replace(/'/g, "\\'");
-      const safeCity = escapeHtml(item.city || "Côte d'Ivoire").replace(/'/g, "\\'");
-      const fallbackCanvas = createProductCanvas(item.title, item.city);
-
-      const photos = (Array.isArray(item.images) && item.images.length > 0)
-        ? item.images
-        : (item.image && item.image.length > 35 ? [item.image] : [fallbackCanvas]);
-
-      const slidesHtml = photos.map(function(src) {
-        return '<img src="' + src + '" alt="' + escapeHtml(item.title) + '" onerror="this.onerror=null;this.src=\'' + fallbackCanvas + '\';">';
-      }).join('');
-
-      const badgeHtml = photos.length > 1
-        ? '<span class="photo-badge">📷 ' + photos.length + ' photos</span>'
-        : '';
-
-      return '<div class="product-card">' +
-        '<div class="product-gallery">' +
-          '<div class="gallery-track">' + slidesHtml + '</div>' +
-          badgeHtml +
-        '</div>' +
-        '<div class="product-body">' +
-          '<span class="product-city">📍 ' + escapeHtml(item.city) + '</span>' +
-          '<h3 class="product-title">' + escapeHtml(item.title) + '</h3>' +
-          '<div class="product-price">' + formattedPrice + '</div>' +
-          '<p class="product-desc">' + escapeHtml(item.desc) + '</p>' +
-          '<div class="product-actions">' +
-            '<button type="button" onclick="ouvrirWhatsApp(\'' + item.whatsapp + '\', \'' + safeTitle + '\', \'' + formattedPrice + '\', \'' + safeCity + '\', \'' + item.id + '\')" class="btn-whatsapp">💬 Commander sur WhatsApp</button>' +
-            '<button type="button" onclick="partagerSurWhatsApp(\'' + safeTitle + '\', \'' + formattedPrice + '\', \'' + safeCity + '\', \'' + item.id + '\')" style="flex:1; background:#128c7e; color:white; border:none; padding:8px; border-radius:6px; font-weight:600; font-size:0.82rem; cursor:pointer;">📤 Partager</button>' +
-            '<button type="button" onclick="copierNumero(\'' + item.whatsapp + '\')" style="background:#374151; color:white; border:none; padding:8px 10px; border-radius:6px; font-weight:600; font-size:0.82rem; cursor:pointer;">📋 N°</button>' +
-            (isOwner ? '<button type="button" class="btn-edit" onclick="openEditModal(\'' + item.id + '\')">✏️ Modifier</button>' : '') +
-            (isOwner ? '<button type="button" class="btn-delete" onclick="deleteArticle(\'' + item.id + '\')">🗑️</button>' : '') +
-          '</div>' +
-        '</div>' +
-      '</div>';
+    const slidesHtml = photos.map(function(src) {
+      return '<img src="' + src + '" alt="' + escapeHtml(item.title) + '" onerror="this.onerror=null;this.src=\'' + fallbackCanvas + '\';">';
     }).join('');
 
-    let navHtml = '';
-    if (isSingleArticleView) {
-      navHtml = '<button type="button" class="btn-nav-page btn-nav-prev" onclick="revenirAuCatalogue()">⬅️ Précédent (Tous les articles)</button>';
-    } else if (totalPages > 1) {
-      if (currentPage > 1) {
-        navHtml += '<button type="button" class="btn-nav-page btn-nav-prev" onclick="changerPage(' + (currentPage - 1) + ')">⬅️ Précédent</button>';
-      }
-      navHtml += '<span class="page-indicator">Page ' + currentPage + ' / ' + totalPages + '</span>';
-      if (currentPage < totalPages) {
-        navHtml += '<button type="button" class="btn-nav-page" onclick="changerPage(' + (currentPage + 1) + ')">Suivant ➡️</button>';
-      }
-    }
+    const badgeHtml = photos.length > 1
+      ? '<span class="photo-badge">📷 ' + photos.length + ' photos</span>'
+      : '';
 
-    if (topBox) {
-      topBox.innerHTML = navHtml;
-      topBox.style.display = navHtml ? 'flex' : 'none';
+    return '<div class="product-card">' +
+      '<div class="product-gallery">' +
+        '<div class="gallery-track">' + slidesHtml + '</div>' +
+        badgeHtml +
+      '</div>' +
+      '<div class="product-body">' +
+        '<span class="product-city">📍 ' + escapeHtml(item.city) + '</span>' +
+        '<h3 class="product-title">' + escapeHtml(item.title) + '</h3>' +
+        '<div class="product-price">' + formattedPrice + '</div>' +
+        '<p class="product-desc">' + escapeHtml(item.desc) + '</p>' +
+        '<div class="product-actions">' +
+          '<button type="button" onclick="ouvrirWhatsApp(\'' + item.whatsapp + '\', \'' + safeTitle + '\', \'' + formattedPrice + '\', \'' + safeCity + '\', \'' + item.id + '\')" class="btn-whatsapp">💬 Commander sur WhatsApp</button>' +
+          '<button type="button" onclick="partagerSurWhatsApp(\'' + safeTitle + '\', \'' + formattedPrice + '\', \'' + safeCity + '\', \'' + item.id + '\')" style="flex:1; background:#128c7e; color:white; border:none; padding:8px; border-radius:6px; font-weight:600; font-size:0.82rem; cursor:pointer;">📤 Partager</button>' +
+          '<button type="button" onclick="copierNumero(\'' + item.whatsapp + '\')" style="background:#374151; color:white; border:none; padding:8px 10px; border-radius:6px; font-weight:600; font-size:0.82rem; cursor:pointer;">📋 N°</button>' +
+          (isOwner ? '<button type="button" class="btn-edit" onclick="openEditModal(\'' + item.id + '\')">✏️ Modifier</button>' : '') +
+          (isOwner ? '<button type="button" class="btn-delete" onclick="deleteArticle(\'' + item.id + '\')">🗑️</button>' : '') +
+        '</div>' +
+      '</div>' +
+    '</div>';
+  }).join('');
+
+  let navHtml = '';
+  if (isSingleArticleView) {
+    navHtml = '<button type="button" class="btn-nav-page btn-nav-prev" onclick="revenirAuCatalogue()">⬅️ Précédent (Tous les articles)</button>';
+  } else if (totalPages > 1) {
+    if (currentPage > 1) {
+      navHtml += '<button type="button" class="btn-nav-page btn-nav-prev" onclick="changerPage(' + (currentPage - 1) + ')">⬅️ Précédent</button>';
     }
-    if (bottomBox) {
-      bottomBox.innerHTML = navHtml;
-      bottomBox.style.display = navHtml ? 'flex' : 'none';
+    navHtml += '<span class="page-indicator">Page ' + currentPage + ' / ' + totalPages + '</span>';
+    if (currentPage < totalPages) {
+      navHtml += '<button type="button" class="btn-nav-page" onclick="changerPage(' + (currentPage + 1) + ')">Suivant ➡️</button>';
     }
   }
 
-  function escapeHtml(text) {
-    if (!text) return "";
-    return String(text)
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;");
+  if (topBox) {
+    topBox.innerHTML = navHtml;
+    topBox.style.display = navHtml ? 'flex' : 'none';
   }
+  if (bottomBox) {
+    bottomBox.innerHTML = navHtml;
+    bottomBox.style.display = navHtml ? 'flex' : 'none';
+  }
+}
 
-  function installerPubsEnBoucle() {
-    const grid = document.getElementById('articles-grid');
-    if (!grid || document.getElementById('ads-top-wrapper')) return;
+function escapeHtml(text) {
+  if (!text) return "";
+  return String(text)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
 
-    const waAdmin = 'https://' + 'wa.me/2250143214546';
+function installerPubsEnBoucle() {
+  const grid = document.getElementById('articles-grid');
+  if (!grid || document.getElementById('ads-top-wrapper')) return;
 
-    const topWrap = document.createElement('div');
-    topWrap.id = 'ads-top-wrapper';
-    topWrap.className = 'ads-top-container';
+  const waAdmin = 'whatsapp://send?phone=2250143214546';
 
-    const bottomWrap = document.createElement('div');
-    bottomWrap.id = 'ads-bottom-wrapper';
-    bottomWrap.className = 'ads-bottom-container';
+  const topWrap = document.createElement('div');
+  topWrap.id = 'ads-top-wrapper';
+  topWrap.className = 'ads-top-container';
 
-    function creerSlider(annonces) {
-      const box = document.createElement('div');
-      box.className = 'ad-slider-350x50';
-      annonces.forEach(function(item, idx) {
-        const link = document.createElement('a');
-        link.href = waAdmin;
-        link.target = '_blank';
-        link.className = idx === 0 ? 'ad-slide active' : 'ad-slide';
-        link.style.background = item.bg;
-        link.textContent = item.texte;
-        box.appendChild(link);
-      });
-      return box;
-    }
+  const bottomWrap = document.createElement('div');
+  bottomWrap.id = 'ads-bottom-wrapper';
+  bottomWrap.className = 'ads-bottom-container';
 
-    topWrap.appendChild(creerSlider([
-      { bg: '#b91c1c', texte: "🔥 Promo Flash : Livraison rapide en Côte d'Ivoire !" },
-      { bg: '#047857', texte: "📢 Vendez vos articles gratuitement sur Mazone Shop !" }
-    ]));
-    topWrap.appendChild(creerSlider([
-      { bg: '#1d4ed8', texte: "📱 Téléphones & Accessoires à prix imbattables" },
-      { bg: '#d97706', texte: "💼 Réservez cet espace pub (350×50) ici !" }
-    ]));
-    bottomWrap.appendChild(creerSlider([
-      { bg: '#111827', texte: "⭐ Partenaire Officiel Mazone Shop Côte d'Ivoire" },
-      { bg: '#7c3aed', texte: "🚀 Boostez votre boutique dès aujourd'hui !" }
-    ]));
-
-    const topInsertTarget = document.getElementById('pagination-top') || grid;
-    topInsertTarget.parentNode.insertBefore(topWrap, topInsertTarget);
-
-    const bottomInsertTarget = document.getElementById('pagination-bottom') || grid;
-    bottomInsertTarget.parentNode.insertBefore(bottomWrap, bottomInsertTarget.nextSibling);
-
-    const sliders = document.querySelectorAll('.ad-slider-350x50');
-    sliders.forEach(function(slider) {
-      const slides = slider.querySelectorAll('.ad-slide');
-      if (slides.length <= 1) return;
-      let index = 0;
-      setInterval(function() {
-        slides[index].classList.remove('active');
-        index = (index + 1) % slides.length;
-        slides[index].classList.add('active');
-      }, 4000);
+  function creerSlider(annonces) {
+    const box = document.createElement('div');
+    box.className = 'ad-slider-350x50';
+    annonces.forEach(function(item, idx) {
+      const link = document.createElement('a');
+      link.href = waAdmin;
+      link.className = idx === 0 ? 'ad-slide active' : 'ad-slide';
+      link.style.background = item.bg;
+      link.textContent = item.texte;
+      box.appendChild(link);
     });
+    return box;
   }
 
-  refreshCatalog();
-  installerPubsEnBoucle();
+  topWrap.appendChild(creerSlider([
+    { bg: '#b91c1c', texte: "🔥 Promo Flash : Livraison rapide en Côte d'Ivoire !" },
+    { bg: '#047857', texte: "📢 Vendez vos articles gratuitement sur Mazone Shop !" }
+  ]));
+  topWrap.appendChild(creerSlider([
+    { bg: '#1d4ed8', texte: "📱 Téléphones & Accessoires à prix imbattables" },
+    { bg: '#d97706', texte: "💼 Réservez cet espace pub (350×50) ici !" }
+  ]));
+  bottomWrap.appendChild(creerSlider([
+    { bg: '#111827', texte: "⭐ Partenaire Officiel Mazone Shop Côte d'Ivoire" },
+    { bg: '#7c3aed', texte: "🚀 Boostez votre boutique dès aujourd'hui !" }
+  ]));
+
+  const topInsertTarget = document.getElementById('pagination-top') || grid;
+  topInsertTarget.parentNode.insertBefore(topWrap, topInsertTarget);
+
+  const bottomInsertTarget = document.getElementById('pagination-bottom') || grid;
+  bottomInsertTarget.parentNode.insertBefore(bottomWrap, bottomInsertTarget.nextSibling);
+
+  const sliders = document.querySelectorAll('.ad-slider-350x50');
+  sliders.forEach(function(slider) {
+    const slides = slider.querySelectorAll('.ad-slide');
+    if (slides.length <= 1) return;
+    let index = 0;
+    setInterval(function() {
+      slides[index].classList.remove('active');
+      index = (index + 1) % slides.length;
+      slides[index].classList.add('active');
+    }, 4000);
+  });
+}
+
+const btnContacter = document.querySelector('.btn-contact-top');
+if (btnContacter) {
+  btnContacter.removeAttribute('target');
+  btnContacter.href = 'whatsapp://send?phone=2250143214546&text=' + encodeURIComponent("Bonjour Admin Mazone Shop Côte d'Ivoire, j'ai besoin d'aide.");
+}
+
+refreshCatalog();
+installerPubsEnBoucle();
 </script>
 </body>
 </html>
