@@ -11,18 +11,43 @@
 
     /* Header */
     header {
-      background: #131921; color: white; padding: 14px 20px;
-      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+      background: #131921; color: white; padding: 12px 14px;
+      display: flex; flex-direction: column; gap: 10px;
       position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 6px rgba(0,0,0,0.2);
     }
-    .logo { font-size: 1.4rem; font-weight: 800; color: #ff9900; text-decoration: none; }
-    .logo span { color: white; font-size: 0.9rem; font-weight: 400; }
-    .header-actions { display: flex; align-items: center; gap: 8px; }
+    .header-top-row {
+      display: flex; justify-content: space-between; align-items: center;
+      width: 100%; gap: 6px; flex-wrap: nowrap;
+    }
+    .logo {
+      font-size: 1.2rem; font-weight: 800; color: #ff9900; text-decoration: none;
+      white-space: nowrap; display: flex; align-items: baseline; gap: 5px;
+    }
+    .logo span { color: white; font-size: 0.78rem; font-weight: 400; }
+    .btn-contact-top {
+      background: #25D366; color: #ffffff; text-decoration: none;
+      padding: 5px 9px; border-radius: 20px; font-size: 0.74rem; font-weight: 700;
+      display: inline-flex; align-items: center; gap: 4px; white-space: nowrap;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.25); flex-shrink: 0;
+    }
+    .header-actions {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 6px; width: 100%;
+    }
     .btn-header {
-      background: #ff9900; color: #111827; border: none; padding: 8px 14px;
-      border-radius: 6px; font-weight: 700; cursor: pointer; font-size: 0.85rem;
+      background: #ff9900; color: #111827; border: none; padding: 8px 12px;
+      border-radius: 6px; font-weight: 700; cursor: pointer; font-size: 0.82rem;
     }
     .btn-publish { background: #10b981; color: white; }
+    .btn-my-posts { background: #2563eb; color: white; }
+    .btn-my-posts.active { background: #1d4ed8; outline: 2px solid #93c5fd; }
+
+    /* Bandeau vendeur actif */
+    .seller-banner {
+      max-width: 1200px; margin: 12px auto 0; padding: 10px 16px;
+      background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 8px;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      font-size: 0.88rem; color: #1e3a8a; font-weight: 600;
+    }
 
     /* Bandeau d'avertissement défilant en boucle */
     .warning-ticker {
@@ -50,7 +75,7 @@
 
     /* Barre de recherche */
     .search-bar {
-      max-width: 1200px; margin: 20px auto; padding: 0 16px;
+      max-width: 1200px; margin: 16px auto; padding: 0 16px;
       display: flex; flex-wrap: wrap; gap: 10px;
     }
     .search-bar input, .search-bar select {
@@ -148,15 +173,19 @@
     .product-title { font-size: 1.05rem; font-weight: 700; margin-bottom: 6px; color: #111827; }
     .product-price { font-size: 1.15rem; font-weight: 800; color: #b12704; margin-bottom: 8px; }
     .product-desc { font-size: 0.85rem; color: #4b5563; line-height: 1.4; margin-bottom: 14px; flex: 1; }
-    .product-actions { display: flex; gap: 8px; margin-top: auto; }
+    .product-actions { display: flex; gap: 6px; margin-top: auto; flex-wrap: wrap; }
     .btn-whatsapp {
-      flex: 1; background: #25d366; color: white; text-decoration: none; text-align: center;
-      padding: 10px; border-radius: 6px; font-weight: 700; font-size: 0.88rem;
+      flex: 1 1 100%; background: #25d366; color: white; text-decoration: none; text-align: center;
+      padding: 10px; border-radius: 6px; font-weight: 700; font-size: 0.88rem; border: none; cursor: pointer; margin-bottom: 4px;
     }
     .btn-whatsapp:hover { background: #1ebe5d; }
+    .btn-edit {
+      background: #2563eb; color: white; border: none; padding: 8px 10px;
+      border-radius: 6px; cursor: pointer; font-size: 0.82rem; font-weight: 700;
+    }
     .btn-delete {
-      background: #ef4444; color: white; border: none; padding: 0 12px;
-      border-radius: 6px; cursor: pointer; font-size: 1rem;
+      background: #ef4444; color: white; border: none; padding: 8px 10px;
+      border-radius: 6px; cursor: pointer; font-size: 0.9rem;
     }
 
     /* Modales */
@@ -233,11 +262,15 @@
 <body>
 
 <header>
-  <a href="#" class="logo">Mazone Shop <span>Côte d'Ivoire</span></a>
+  <div class="header-top-row">
+    <a href="#" onclick="revenirAuCatalogue(); return false;" class="logo">Mazone Shop <span>Côte d'Ivoire</span></a>
+    <a href="https://wa.me" target="_blank" class="btn-contact-top">💬 Contacter</a>
+  </div>
   <div class="header-actions">
-    <button class="btn-header btn-publish" onclick="handlePublishClick()">+ Publier un article</button>
-    <div id="auth-header">
-      <button class="btn-header" onclick="openModal('auth-modal')">Connexion / Vendeur</button>
+    <button type="button" class="btn-header btn-publish" onclick="handlePublishClick()">+ Publier un article</button>
+    <button type="button" id="btn-my-posts" class="btn-header btn-my-posts" style="display:none;" onclick="toggleMyPostsView()">📦 Mes Publications</button>
+    <div id="auth-header" style="display:flex; align-items:center; gap:6px;">
+      <button type="button" class="btn-header" onclick="openModal('auth-modal')">Connexion / Vendeur</button>
     </div>
   </div>
 </header>
@@ -246,6 +279,12 @@
   <div class="warning-track">
     ⚠️ AVERTISSEMENT SÉCURITÉ : Ne payez jamais d'avance (Mobile Money, dépôt ou frais de livraison) avant d'avoir vu et vérifié l'article en main propre dans un lieu public. Mazone Shop met uniquement en relation acheteurs et vendeurs et décline toute responsabilité en cas d'arnaque ou de litige. Soyez vigilants ! ⚠️
   </div>
+</div>
+
+<!-- Bandeau actif lorsque le vendeur consulte ses propres publications -->
+<div id="seller-mode-banner" class="seller-banner" style="display:none;">
+  <span id="seller-mode-text">📦 Vos publications</span>
+  <button type="button" onclick="toggleMyPostsView(false)" style="background:#1e3a8a; color:white; border:none; padding:6px 12px; border-radius:6px; font-size:0.8rem; font-weight:700; cursor:pointer;">Voir toute la boutique</button>
 </div>
 
 <div class="search-bar">
@@ -274,16 +313,16 @@
 <!-- Pagination BAS -->
 <div id="pagination-bottom" class="pagination-wrapper" style="display:none;"></div>
 
-<!-- Modale Authentification (Google mobile + Email avec œil et confirmation) -->
+<!-- Modale Authentification -->
 <div id="auth-modal" class="modal">
   <div class="modal-box">
-    <button class="modal-close" onclick="closeModal('auth-modal')">&times;</button>
+    <button type="button" class="modal-close" onclick="closeModal('auth-modal')">&times;</button>
     <h2 id="auth-modal-title" style="margin-bottom:6px; text-align:center;">Espace Vendeur</h2>
     <p style="font-size:0.85rem; color:#6b7280; text-align:center; margin-bottom:16px;">
-      Connectez-vous en 1 clic pour publier ou gérer vos articles
+      Connectez-vous en 1 clic pour publier ou modifier vos articles
     </p>
 
-    <button type="button" onclick="loginWithGoogle()" style="width:100%; background:#ffffff; color:#111827; border:1px solid #d1d5db; padding:12px; border-radius:8px; font-weight:700; font-size:0.95rem; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:10px; box-shadow:0 1px 3px rgba(0,0,0,0.08);">
+    <button type="button" id="btn-google-login" onclick="loginWithGoogle()" style="width:100%; background:#ffffff; color:#111827; border:1px solid #d1d5db; padding:12px; border-radius:8px; font-weight:700; font-size:0.95rem; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:10px; box-shadow:0 1px 3px rgba(0,0,0,0.08);">
       <span style="font-size:1.1rem; font-weight:900; color:#4285F4;">G</span>
       Continuer avec Google (Sans mot de passe)
     </button>
@@ -330,7 +369,7 @@
 <!-- Modale Publication -->
 <div id="publish-modal" class="modal">
   <div class="modal-box">
-    <button class="modal-close" onclick="closeModal('publish-modal')">&times;</button>
+    <button type="button" class="modal-close" onclick="closeModal('publish-modal')">&times;</button>
     <h2 style="margin-bottom:14px;">Publier une annonce</h2>
     <form id="publish-form" onsubmit="submitArticle(event)">
       <div class="form-group">
@@ -363,6 +402,48 @@
     </form>
   </div>
 </div>
+
+<!-- Modale Modification d'annonce (Vendeur) -->
+<div id="edit-modal" class="modal">
+  <div class="modal-box">
+    <button type="button" class="modal-close" onclick="closeModal('edit-modal')">&times;</button>
+    <h2 style="margin-bottom:6px;">✏️ Modifier mon annonce</h2>
+    <p style="font-size:0.82rem; color:#6b7280; margin-bottom:14px;">
+      Mettez à jour le prix, la ville (déménagement), la description ou les photos.
+    </p>
+    <form id="edit-form" onsubmit="submitEditArticle(event)">
+      <input type="hidden" id="edit-art-id" />
+      <div class="form-group">
+        <label>Titre de l'article</label>
+        <input type="text" id="edit-art-title" required />
+      </div>
+      <div class="form-group">
+        <label>Nouveau Prix (en FCFA)</label>
+        <input type="number" id="edit-art-price" required />
+      </div>
+      <div class="form-group">
+        <label>Nouvelle Ville / Quartier</label>
+        <input type="text" id="edit-art-city" required />
+      </div>
+      <div class="form-group">
+        <label>Numéro WhatsApp</label>
+        <input type="text" id="edit-art-whatsapp" required />
+      </div>
+      <div class="form-group">
+        <label>Changer les photos (laisser vide pour garder les photos actuelles)</label>
+        <input type="file" id="edit-art-photos" accept="image/*" multiple onchange="previsualiserEditPhotos(this)" style="padding:8px; background:#f9fafb;" />
+        <small id="edit-photos-count" style="display:block; margin-top:4px; color:#6b7280;">Photos actuelles conservées</small>
+        <div id="edit-photos-preview" style="display:flex; gap:6px; overflow-x:auto; margin-top:8px;"></div>
+      </div>
+      <div class="form-group">
+        <label>Description</label>
+        <textarea id="edit-art-desc" rows="3" required></textarea>
+      </div>
+      <button type="submit" id="edit-submit-btn" class="btn-submit" style="background:#2563eb; color:white;">Enregistrer les modifications</button>
+    </form>
+  </div>
+</div>
+
 <script>
   (function() {
     var base = "https://www." + "gstatic.com" + "/firebasejs/10.12.2/";
@@ -417,9 +498,34 @@
   let db = null;
   let currentUser = null;
   let isSignUpMode = false;
+  let showOnlyMyPosts = false;
   let firebaseItems = [];
   let allArticles = [...demoArticles];
   let selectedPhotosBase64 = [];
+  let editSelectedPhotosBase64 = [];
+
+  function traduireErreurFirebase(code) {
+    switch (code) {
+      case 'auth/email-already-in-use':
+        return "Cette adresse e-mail est déjà utilisée. Essayez de vous connecter ou cliquez sur « Continuer avec Google ».";
+      case 'auth/invalid-credential':
+      case 'auth/wrong-password':
+      case 'auth/user-not-found':
+        return "E-mail ou mot de passe incorrect. (Si vous avez créé ce compte avec Google, utilisez le bouton Google).";
+      case 'auth/weak-password':
+        return "Le mot de passe est trop court (il faut au moins 6 caractères).";
+      case 'auth/invalid-email':
+        return "Le format de cette adresse e-mail n'est pas valide.";
+      case 'auth/too-many-requests':
+        return "Trop de tentatives échouées. Veuillez patienter quelques minutes avant de réessayer.";
+      case 'auth/popup-blocked':
+        return "La fenêtre Google a été bloquée par votre navigateur. Autorisez les fenêtres pop-up et réessayez.";
+      case 'auth/network-request-failed':
+        return "Problème de connexion Internet. Vérifiez votre réseau et réessayez.";
+      default:
+        return "Erreur de connexion (" + (code || "inconnue") + "). Veuillez réessayer.";
+    }
+  }
 
   function initFirebaseApp() {
     const firebaseConfig = {
@@ -437,25 +543,25 @@
     auth = firebase.auth();
     db = firebase.firestore();
 
-    auth.getRedirectResult().then(function(result) {
-      if (result && result.user) {
-        closeModal('auth-modal');
-      }
-    }).catch(function(error) {
-      if (error && error.code !== 'auth/popup-closed-by-user') {
-        alert("Erreur Google : " + error.message);
-      }
-    });
+    auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(function() {});
 
     auth.onAuthStateChanged(function(user) {
       currentUser = user;
       const authHeader = document.getElementById('auth-header');
+      const btnMyPosts = document.getElementById('btn-my-posts');
+
       if (user) {
-        const displayName = user.displayName || user.email.split('@')[0];
-        authHeader.innerHTML = '<span style="font-size:0.82rem; margin-right:8px;">👤 ' + escapeHtml(displayName) + '</span>' +
-          '<button class="btn-header" style="background:#374151; color:white;" onclick="logout()">Quitter</button>';
+        const displayName = user.displayName || (user.email ? user.email.split('@')[0] : 'Vendeur');
+        authHeader.innerHTML = '<span style="font-size:0.8rem; color:#f3f4f6;">👤 ' + escapeHtml(displayName) + '</span>' +
+          '<button type="button" class="btn-header" style="background:#374151; color:white;" onclick="logout()">Quitter</button>';
+        if (btnMyPosts) btnMyPosts.style.display = 'inline-block';
       } else {
-        authHeader.innerHTML = '<button class="btn-header" onclick="openModal(\'auth-modal\')">Connexion / Vendeur</button>';
+        showOnlyMyPosts = false;
+        authHeader.innerHTML = '<button type="button" class="btn-header" onclick="openModal(\'auth-modal\')">Connexion / Vendeur</button>';
+        if (btnMyPosts) {
+          btnMyPosts.style.display = 'none';
+          btnMyPosts.classList.remove('active');
+        }
       }
       refreshCatalog();
     });
@@ -474,6 +580,20 @@
   function handlePublishClick() {
     if (!currentUser) openModal('auth-modal');
     else openModal('publish-modal');
+  }
+
+  function toggleMyPostsView(forceState) {
+    if (!currentUser) {
+      openModal('auth-modal');
+      return;
+    }
+    showOnlyMyPosts = (typeof forceState === 'boolean') ? forceState : !showOnlyMyPosts;
+    const btnMyPosts = document.getElementById('btn-my-posts');
+    if (btnMyPosts) {
+      if (showOnlyMyPosts) btnMyPosts.classList.add('active');
+      else btnMyPosts.classList.remove('active');
+    }
+    filterArticles();
   }
 
   function togglePasswordVisibility(inputId, btn) {
@@ -508,18 +628,21 @@
   async function loginWithGoogle() {
     if (!auth && typeof firebase !== 'undefined') initFirebaseApp();
     if (!auth) return alert("Connexion Firebase en cours de chargement, réessayez dans 2 secondes.");
+
+    const btnGoogle = document.getElementById('btn-google-login');
+    if (btnGoogle) btnGoogle.disabled = true;
+
     try {
       const provider = new firebase.auth.GoogleAuthProvider();
       provider.setCustomParameters({ prompt: 'select_account' });
-      const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
-      if (isMobile) {
-        await auth.signInWithRedirect(provider);
-      } else {
-        await auth.signInWithPopup(provider);
-        closeModal('auth-modal');
-      }
+      await auth.signInWithPopup(provider);
+      closeModal('auth-modal');
     } catch (error) {
-      alert("Erreur Google : " + error.message);
+      if (error && error.code !== 'auth/popup-closed-by-user' && error.code !== 'auth/cancelled-popup-request') {
+        alert(traduireErreurFirebase(error.code));
+      }
+    } finally {
+      if (btnGoogle) btnGoogle.disabled = false;
     }
   }
 
@@ -541,21 +664,26 @@
     try {
       if (isSignUpMode) {
         const cred = await auth.createUserWithEmailAndPassword(email, password);
-        if (name) await cred.user.updateProfile({ displayName: name });
+        if (name) {
+          await cred.user.updateProfile({ displayName: name });
+        }
       } else {
         await auth.signInWithEmailAndPassword(email, password);
       }
       closeModal('auth-modal');
       document.getElementById('auth-form').reset();
     } catch (error) {
-      alert("Erreur : " + error.message);
+      alert(traduireErreurFirebase(error.code));
     } finally {
       btn.disabled = false;
       btn.textContent = isSignUpMode ? "S'inscrire" : "Se connecter avec E-mail";
     }
   }
 
-  function logout() { if (auth) auth.signOut(); }
+  function logout() {
+    showOnlyMyPosts = false;
+    if (auth) auth.signOut();
+  }
 
   function compresserPhoto(file, maxLargeur, qualite) {
     return new Promise(function(resolve, reject) {
@@ -611,6 +739,112 @@
     counter.textContent = selectedPhotosBase64.length + " / 10 photos prêtes";
   }
 
+  async function previsualiserEditPhotos(input) {
+    let fichiers = Array.from(input.files || []);
+    const preview = document.getElementById('edit-photos-preview');
+    const counter = document.getElementById('edit-photos-count');
+
+    if (fichiers.length === 0) {
+      editSelectedPhotosBase64 = [];
+      counter.textContent = "Photos actuelles conservées";
+      return;
+    }
+
+    if (fichiers.length > 10) {
+      alert("⚠️ Maximum 10 photos autorisées par article.");
+      fichiers = fichiers.slice(0, 10);
+    }
+
+    editSelectedPhotosBase64 = [];
+    preview.innerHTML = '';
+    counter.textContent = "Compression des nouvelles photos...";
+
+    for (let i = 0; i < fichiers.length; i++) {
+      try {
+        const dataUrl = await compresserPhoto(fichiers[i], 640, 0.65);
+        editSelectedPhotosBase64.push(dataUrl);
+        const thumb = document.createElement('img');
+        thumb.src = dataUrl;
+        thumb.style.cssText = "width:54px; height:54px; object-fit:cover; border-radius:6px; border:1px solid #d1d5db; flex-shrink:0;";
+        preview.appendChild(thumb);
+      } catch (err) {}
+    }
+    counter.textContent = editSelectedPhotosBase64.length + " nouvelle(s) photo(s) prête(s)";
+  }
+
+  function openEditModal(id) {
+    const item = firebaseItems.find(function(a) { return a.id === id; });
+    if (!item || !currentUser || item.userId !== currentUser.uid) return;
+
+    document.getElementById('edit-art-id').value = item.id;
+    document.getElementById('edit-art-title').value = item.title || "";
+    document.getElementById('edit-art-price').value = item.price || "";
+    document.getElementById('edit-art-city').value = item.city || "";
+    document.getElementById('edit-art-whatsapp').value = item.whatsapp || "2250143214546";
+    document.getElementById('edit-art-desc').value = item.desc || "";
+
+    editSelectedPhotosBase64 = [];
+    document.getElementById('edit-art-photos').value = "";
+    document.getElementById('edit-photos-count').textContent = "Photos actuelles conservées";
+
+    const preview = document.getElementById('edit-photos-preview');
+    preview.innerHTML = '';
+    const existantes = (Array.isArray(item.images) && item.images.length > 0)
+      ? item.images
+      : (item.image ? [item.image] : []);
+
+    existantes.forEach(function(src) {
+      const thumb = document.createElement('img');
+      thumb.src = src;
+      thumb.style.cssText = "width:54px; height:54px; object-fit:cover; border-radius:6px; border:1px solid #d1d5db; flex-shrink:0;";
+      preview.appendChild(thumb);
+    });
+
+    openModal('edit-modal');
+  }
+
+  async function submitEditArticle(event) {
+    event.preventDefault();
+    if (!db || !currentUser) return;
+
+    const id = document.getElementById('edit-art-id').value;
+    const title = document.getElementById('edit-art-title').value.trim();
+    const price = Number(document.getElementById('edit-art-price').value);
+    const city = document.getElementById('edit-art-city').value.trim();
+    const whatsapp = formaterNumeroWhatsApp(document.getElementById('edit-art-whatsapp').value);
+    const desc = document.getElementById('edit-art-desc').value.trim();
+    const btn = document.getElementById('edit-submit-btn');
+
+    btn.disabled = true;
+    btn.textContent = "Enregistrement...";
+
+    const updateData = {
+      title: title,
+      price: price,
+      city: city,
+      whatsapp: whatsapp,
+      desc: desc,
+      updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+    };
+
+    if (editSelectedPhotosBase64.length > 0) {
+      updateData.image = editSelectedPhotosBase64[0];
+      updateData.images = editSelectedPhotosBase64;
+    }
+
+    try {
+      await db.collection("articles").doc(id).update(updateData);
+      closeModal('edit-modal');
+      editSelectedPhotosBase64 = [];
+      alert("✅ Votre annonce a bien été modifiée !");
+    } catch (error) {
+      alert("Erreur lors de la modification : " + error.message);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "Enregistrer les modifications";
+    }
+  }
+
   async function submitArticle(event) {
     event.preventDefault();
     if (!db || !currentUser) return;
@@ -659,6 +893,7 @@
       alert("Erreur : " + error.message);
     }
   }
+
   const ARTICLES_PAR_PAGE = 20;
   let currentPage = 1;
   let currentFilteredList = [];
@@ -666,6 +901,9 @@
 
   function revenirAuCatalogue() {
     isSingleArticleView = false;
+    showOnlyMyPosts = false;
+    const btnMyPosts = document.getElementById('btn-my-posts');
+    if (btnMyPosts) btnMyPosts.classList.remove('active');
     if (window.history && window.history.replaceState) {
       window.history.replaceState({}, document.title, window.location.pathname);
     }
@@ -694,8 +932,23 @@
     isSingleArticleView = false;
     const queryText = (document.getElementById('search-input').value || "").toLowerCase().trim();
     const cityFilter = (document.getElementById('city-filter').value || "").toLowerCase().trim();
+    const banner = document.getElementById('seller-mode-banner');
+    const bannerText = document.getElementById('seller-mode-text');
 
-    currentFilteredList = allArticles.filter(function(item) {
+    let sourceList = allArticles;
+    if (showOnlyMyPosts && currentUser) {
+      sourceList = firebaseItems.filter(function(item) {
+        return item.userId === currentUser.uid;
+      });
+      if (banner && bannerText) {
+        banner.style.display = 'flex';
+        bannerText.textContent = '📦 Mes Publications (' + sourceList.length + ' article' + (sourceList.length > 1 ? 's' : '') + ')';
+      }
+    } else if (banner) {
+      banner.style.display = 'none';
+    }
+
+    currentFilteredList = sourceList.filter(function(item) {
       const matchQuery = !queryText ||
         item.title.toLowerCase().includes(queryText) ||
         item.desc.toLowerCase().includes(queryText) ||
@@ -739,7 +992,7 @@
     ctx.fillText(shortTitle, 200, 125);
     ctx.fillStyle = '#ff9900';
     ctx.font = 'bold 13px Arial';
-    ctx.fillText('AMAZONE AI • DISPONIBLE', 200, 175);
+    ctx.fillText('MAZONE SHOP • DISPONIBLE', 200, 175);
     return canvas.toDataURL('image/png');
   }
 
@@ -755,7 +1008,7 @@
   function ouvrirWhatsApp(numero, titre, prix, ville, id) {
     const propre = formaterNumeroWhatsApp(numero);
     const lienArticle = window.location.origin + window.location.pathname + '?article=' + encodeURIComponent(id);
-    const texte = 'Bonjour, je viens de voir votre annonce sur *Amazone AI* :\n' +
+    const texte = 'Bonjour, je viens de voir votre annonce sur *Mazone Shop Côte d\'Ivoire* :\n' +
       '📦 *Article :* ' + titre + '\n' +
       '💰 *Prix :* ' + prix + '\n' +
       '📍 *Lieu :* ' + ville + '\n' +
@@ -766,7 +1019,7 @@
 
   function partagerSurWhatsApp(titre, prix, ville, id) {
     const lienArticle = window.location.origin + window.location.pathname + '?article=' + encodeURIComponent(id);
-    const texte = "🔥 Regarde cette offre sur *Amazone AI Côte d'Ivoire* :\n" +
+    const texte = "🔥 Regarde cette offre sur *Mazone Shop Côte d'Ivoire* :\n" +
       '📦 ' + titre + '\n' +
       '💰 ' + prix + ' (' + ville + ')\n' +
       "👉 Voir l'annonce : " + lienArticle;
@@ -793,7 +1046,10 @@
     if (!grid) return;
 
     if (currentFilteredList.length === 0) {
-      grid.innerHTML = '<p style="grid-column:1/-1; text-align:center; padding:40px; color:#6b7280;">Aucun article trouvé pour cette recherche.</p>';
+      const emptyMsg = showOnlyMyPosts
+        ? "Vous n'avez pas encore publié d'article. Cliquez sur « + Publier un article » pour commencer !"
+        : "Aucun article trouvé pour cette recherche.";
+      grid.innerHTML = '<p style="grid-column:1/-1; text-align:center; padding:40px; color:#6b7280;">' + emptyMsg + '</p>';
       if (topBox) { topBox.innerHTML = ''; topBox.style.display = 'none'; }
       if (bottomBox) { bottomBox.innerHTML = ''; bottomBox.style.display = 'none'; }
       return;
@@ -809,7 +1065,7 @@
 
     grid.innerHTML = articlesToShow.map(function(item) {
       const formattedPrice = Number(item.price).toLocaleString('fr-FR') + ' FCFA';
-      const canDelete = item.isFirebase && currentUser && item.userId === currentUser.uid;
+      const isOwner = item.isFirebase && currentUser && item.userId === currentUser.uid;
       const safeTitle = escapeHtml(item.title).replace(/'/g, "\\'");
       const safeCity = escapeHtml(item.city || "Côte d'Ivoire").replace(/'/g, "\\'");
       const fallbackCanvas = createProductCanvas(item.title, item.city);
@@ -836,11 +1092,12 @@
           '<h3 class="product-title">' + escapeHtml(item.title) + '</h3>' +
           '<div class="product-price">' + formattedPrice + '</div>' +
           '<p class="product-desc">' + escapeHtml(item.desc) + '</p>' +
-          '<div class="product-actions" style="flex-wrap:wrap;">' +
-            '<button type="button" onclick="ouvrirWhatsApp(\'' + item.whatsapp + '\', \'' + safeTitle + '\', \'' + formattedPrice + '\', \'' + safeCity + '\', \'' + item.id + '\')" class="btn-whatsapp" style="border:none; cursor:pointer; flex:1 1 100%; margin-bottom:6px;">💬 Commander sur WhatsApp</button>' +
+          '<div class="product-actions">' +
+            '<button type="button" onclick="ouvrirWhatsApp(\'' + item.whatsapp + '\', \'' + safeTitle + '\', \'' + formattedPrice + '\', \'' + safeCity + '\', \'' + item.id + '\')" class="btn-whatsapp">💬 Commander sur WhatsApp</button>' +
             '<button type="button" onclick="partagerSurWhatsApp(\'' + safeTitle + '\', \'' + formattedPrice + '\', \'' + safeCity + '\', \'' + item.id + '\')" style="flex:1; background:#128c7e; color:white; border:none; padding:8px; border-radius:6px; font-weight:600; font-size:0.82rem; cursor:pointer;">📤 Partager</button>' +
-            '<button type="button" onclick="copierNumero(\'' + item.whatsapp + '\')" style="background:#374151; color:white; border:none; padding:8px 12px; border-radius:6px; font-weight:600; font-size:0.82rem; cursor:pointer;">📋 N°</button>' +
-            (canDelete ? '<button class="btn-delete" onclick="deleteArticle(\'' + item.id + '\')">🗑️</button>' : '') +
+            '<button type="button" onclick="copierNumero(\'' + item.whatsapp + '\')" style="background:#374151; color:white; border:none; padding:8px 10px; border-radius:6px; font-weight:600; font-size:0.82rem; cursor:pointer;">📋 N°</button>' +
+            (isOwner ? '<button type="button" class="btn-edit" onclick="openEditModal(\'' + item.id + '\')">✏️ Modifier</button>' : '') +
+            (isOwner ? '<button type="button" class="btn-delete" onclick="deleteArticle(\'' + item.id + '\')">🗑️</button>' : '') +
           '</div>' +
         '</div>' +
       '</div>';
@@ -878,34 +1135,6 @@
       .replace(/"/g, "&quot;");
   }
 
-  // Bouton WhatsApp Admin ajouté automatiquement à droite de "Côte d'Ivoire"
-  function installerBoutonContactAdmin() {
-    if (document.getElementById('btn-contact-admin-ci')) return;
-    const header = document.querySelector('header');
-    if (!header) return;
-
-    const btn = document.createElement('a');
-    btn.id = 'btn-contact-admin-ci';
-    btn.href = 'https://' + 'wa.me/2250143214546?text=' + encodeURIComponent("Bonjour Admin Amazone AI Côte d'Ivoire, j'ai besoin d'aide.");
-    btn.target = '_blank';
-    btn.textContent = '💬 Contacter';
-    btn.style.cssText = 'background:#25D366; color:#ffffff; text-decoration:none; padding:5px 11px; border-radius:6px; font-size:0.82rem; font-weight:700; display:inline-flex; align-items:center; gap:5px; margin-left:10px; vertical-align:middle; box-shadow:0 1px 4px rgba(0,0,0,0.2);';
-
-    const candidats = header.querySelectorAll('span, small, p, div, h1, a');
-    for (let i = 0; i < candidats.length; i++) {
-      const el = candidats[i];
-      if (el.children.length === 0 && el.textContent && el.textContent.indexOf("Côte d'Ivoire") !== -1) {
-        el.insertAdjacentElement('afterend', btn);
-        return;
-      }
-    }
-    const authHeader = document.getElementById('auth-header');
-    if (authHeader && authHeader.parentNode) {
-      authHeader.parentNode.insertBefore(btn, authHeader);
-    }
-  }
-
-  // Création automatique des 3 bannières publicitaires 350x50 en boucle
   function installerPubsEnBoucle() {
     const grid = document.getElementById('articles-grid');
     if (!grid || document.getElementById('ads-top-wrapper')) return;
@@ -944,7 +1173,7 @@
       { bg: '#d97706', texte: "💼 Réservez cet espace pub (350×50) ici !" }
     ]));
     bottomWrap.appendChild(creerSlider([
-      { bg: '#111827', texte: "⭐ Partenaire Officiel Amazone AI Côte d'Ivoire" },
+      { bg: '#111827', texte: "⭐ Partenaire Officiel Mazone Shop Côte d'Ivoire" },
       { bg: '#7c3aed', texte: "🚀 Boostez votre boutique dès aujourd'hui !" }
     ]));
 
@@ -968,7 +1197,6 @@
   }
 
   refreshCatalog();
-  installerBoutonContactAdmin();
   installerPubsEnBoucle();
 </script>
 </body>
