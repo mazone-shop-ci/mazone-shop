@@ -997,25 +997,45 @@
   }
 
   function formaterNumeroWhatsApp(numero) {
-    let propre = String(numero || '').replace(/\D/g, '');
-    if (propre.indexOf('00') === 0) propre = propre.substring(2);
-    if (propre.length === 10 && (propre.indexOf('01') === 0 || propre.indexOf('05') === 0 || propre.indexOf('07') === 0)) {
-      propre = '225' + propre;
-    }
-    return propre;
+  if (!numero) return '';
+  // Garde uniquement les chiffres (supprime espaces, +, tirets)
+  let propre = String(numero).replace(/\D/g, '');
+  
+  // Si le numéro commence par 00225, on enlève les deux zéros
+  if (propre.startsWith('00225')) {
+    propre = propre.slice(2);
+  }
+  
+  // Si le vendeur a mis 10 chiffres (ex: 0700000000), on ajoute 225 devant
+  if (propre.length === 10) {
+    propre = '225' + propre;
+  }
+  
+  return propre;
+}
+
+function ouvrirWhatsApp(numero, titre, prix, ville, id) {
+  const propre = formaterNumeroWhatsApp(numero);
+
+  // Vérifie que le numéro final est bien valide (225 + 10 chiffres = 13 chiffres)
+  if (!propre || propre.length < 13) {
+    alert("Le numéro WhatsApp de ce vendeur est invalide ou incomplet.");
+    return;
   }
 
-  function ouvrirWhatsApp(numero, titre, prix, ville, id) {
-    const propre = formaterNumeroWhatsApp(numero);
-    const lienArticle = window.location.origin + window.location.pathname + '?article=' + encodeURIComponent(id);
-    const texte = 'Bonjour, je viens de voir votre annonce sur *Mazone Shop Côte d\'Ivoire* :\n' +
-      '📦 *Article :* ' + titre + '\n' +
-      '💰 *Prix :* ' + prix + '\n' +
-      '📍 *Lieu :* ' + ville + '\n' +
-      '🔗 ' + lienArticle + '\n\n' +
-      'Est-il toujours disponible ?';
-    window.open('https://' + 'wa.me/' + propre + '?text=' + encodeURIComponent(texte), '_blank');
-  }
+  const lienArticle = window.location.origin + window.location.pathname + '?article=' + encodeURIComponent(id);
+  const texte = 'Bonjour, je viens de voir votre annonce sur *Mazone Shop Côte d\'Ivoire* :\n' +
+    '📦 *Article :* ' + titre + '\n' +
+    '💰 *Prix :* ' + prix + '\n' +
+    '📍 *Lieu :* ' + ville + '\n' +
+    '🔗 ' + lienArticle + '\n\n' +
+    'Est-il toujours disponible ?';
+
+  const url = 'https://wa.me' + propre + '?text=' + encodeURIComponent(texte);
+  
+  // Sur téléphone, window.location.href ouvre l'application WhatsApp plus facilement que window.open
+  window.location.href = url;
+}
 
   function partagerSurWhatsApp(titre, prix, ville, id) {
     const lienArticle = window.location.origin + window.location.pathname + '?article=' + encodeURIComponent(id);
