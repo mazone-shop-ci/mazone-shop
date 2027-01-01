@@ -146,12 +146,145 @@
       width: 100%; background: #ff9900; color: #111827; border: none; padding: 12px;
       border-radius: 6px; font-weight: 700; font-size: 0.95rem; cursor: pointer; margin-top: 6px;
     }
-  </style>
+  /* Espaces publicitaires en boucle 350x50 */
+.ads-top-container {
+  max-width: 1200px;
+  margin: 14px auto;
+  padding: 0 16px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.ads-bottom-container {
+  max-width: 1200px;
+  margin: 24px auto;
+  padding: 0 16px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.ad-slider-350x50 {
+  position: relative;
+  width: 350px;
+  max-width: 100%;
+  height: 50px;
+  background: #1f2937;
+  border-radius: 6px;
+  overflow: hidden;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+}
+
+.ad-slide {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  color: #ffffff;
+  font-size: 0.85rem;
+  font-weight: 700;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.6s ease-in-out;
+}
+
+.ad-slide.active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.ad-slide img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+    /* Bouton Voir Plus */
+    .load-more-wrapper {
+      text-align: center;
+      margin: 26px auto 10px;
+      padding: 0 16px;
+    }
+    .btn-load-more {
+      background: #ff9900;
+      color: #111827;
+      border: none;
+      padding: 12px 28px;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+    }
+    .btn-load-more:hover {
+      background: #e68a00;
+    }
+
+    /* Espaces publicitaires en boucle 350x50 */
+    .ads-top-container {
+      max-width: 1200px;
+      margin: 14px auto;
+      padding: 0 16px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .ads-bottom-container {
+      max-width: 1200px;
+      margin: 24px auto;
+      padding: 0 16px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    .ad-slider-350x50 {
+      position: relative;
+      width: 350px;
+      max-width: 100%;
+      height: 50px;
+      background: #1f2937;
+      border-radius: 6px;
+      overflow: hidden;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+    }
+    .ad-slide {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      color: #ffffff;
+      font-size: 0.85rem;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.6s ease-in-out;
+    }
+    .ad-slide.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .ad-slide img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+</style>
 </head>
 <body>
 
 <header>
-  <a href="#" class="logo">Amazon AI <span>Côte d'Ivoire</span></a>
+  <a href="#" class="logo">Amazon AI <span>Côte d'Ivoire</span></a
   <div class="header-actions">
     <button class="btn-header btn-publish" onclick="handlePublishClick()">+ Publier un article</button>
     <div id="auth-header">
@@ -532,6 +665,10 @@
     }
   }
 
+      const ARTICLES_PAR_PAGE = 20;
+  let currentPage = 1;
+  let currentFilteredList = [];
+
   function refreshCatalog() {
     allArticles = firebaseItems.concat(demoArticles);
     const params = new URLSearchParams(window.location.search);
@@ -539,7 +676,9 @@
     if (articlePartageId) {
       const trouve = allArticles.filter(function(a) { return a.id === articlePartageId; });
       if (trouve.length > 0) {
-        renderArticles(trouve);
+        currentFilteredList = trouve;
+        currentPage = 1;
+        renderArticles();
         return;
       }
     }
@@ -550,7 +689,7 @@
     const queryText = (document.getElementById('search-input').value || "").toLowerCase().trim();
     const cityFilter = (document.getElementById('city-filter').value || "").toLowerCase().trim();
 
-    const filtered = allArticles.filter(function(item) {
+    currentFilteredList = allArticles.filter(function(item) {
       const matchQuery = !queryText ||
         item.title.toLowerCase().includes(queryText) ||
         item.desc.toLowerCase().includes(queryText) ||
@@ -559,7 +698,17 @@
       return matchQuery && matchCity;
     });
 
-    renderArticles(filtered);
+    currentPage = 1;
+    renderArticles();
+  }
+
+  function changerPage(nouvellePage) {
+    currentPage = nouvellePage;
+    renderArticles();
+    const grid = document.getElementById('articles-grid');
+    if (grid) {
+      grid.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
   }
 
   function createProductCanvas(title, city) {
@@ -627,16 +776,37 @@
     });
   }
 
-  function renderArticles(list) {
+  function renderArticles(optionalList) {
+    if (Array.isArray(optionalList)) {
+      currentFilteredList = optionalList;
+      currentPage = 1;
+    }
     const grid = document.getElementById('articles-grid');
     if (!grid) return;
 
-    if (list.length === 0) {
+    let loadMoreBox = document.getElementById('load-more-box');
+    if (!loadMoreBox) {
+      loadMoreBox = document.createElement('div');
+      loadMoreBox.id = 'load-more-box';
+      loadMoreBox.className = 'load-more-wrapper';
+      grid.parentNode.insertBefore(loadMoreBox, grid.nextSibling);
+    }
+
+    if (currentFilteredList.length === 0) {
       grid.innerHTML = '<p style="grid-column:1/-1; text-align:center; padding:40px; color:#6b7280;">Aucun article trouvé pour cette recherche.</p>';
+      loadMoreBox.innerHTML = '';
       return;
     }
 
-    grid.innerHTML = list.map(function(item) {
+    const totalPages = Math.ceil(currentFilteredList.length / ARTICLES_PAR_PAGE);
+    if (currentPage > totalPages) currentPage = totalPages;
+    if (currentPage < 1) currentPage = 1;
+
+    const debut = (currentPage - 1) * ARTICLES_PAR_PAGE;
+    const fin = debut + ARTICLES_PAR_PAGE;
+    const articlesToShow = currentFilteredList.slice(debut, fin);
+
+    grid.innerHTML = articlesToShow.map(function(item) {
       const formattedPrice = Number(item.price).toLocaleString('fr-FR') + ' FCFA';
       const canDelete = item.isFirebase && currentUser && item.userId === currentUser.uid;
       const safeTitle = escapeHtml(item.title).replace(/'/g, "\\'");
@@ -674,6 +844,21 @@
         '</div>' +
       '</div>';
     }).join('');
+
+    if (totalPages > 1) {
+      let navHtml = '<div style="display:flex; justify-content:center; align-items:center; gap:10px; flex-wrap:wrap;">';
+      if (currentPage > 1) {
+        navHtml += '<button type="button" class="btn-load-more" style="background:#374151; color:#ffffff;" onclick="changerPage(' + (currentPage - 1) + ')">⬅️ Précédent</button>';
+      }
+      navHtml += '<span style="font-weight:700; font-size:0.95rem; color:#1f2937;">Page ' + currentPage + ' / ' + totalPages + '</span>';
+      if (currentPage < totalPages) {
+        navHtml += '<button type="button" class="btn-load-more" onclick="changerPage(' + (currentPage + 1) + ')">Voir plus (Page ' + (currentPage + 1) + ') ➡️</button>';
+      }
+      navHtml += '</div>';
+      loadMoreBox.innerHTML = navHtml;
+    } else {
+      loadMoreBox.innerHTML = '';
+    }
   }
 
   function escapeHtml(text) {
@@ -685,7 +870,80 @@
       .replace(/"/g, "&quot;");
   }
 
+  // Bouton WhatsApp Admin ajouté automatiquement à droite de "Côte d'Ivoire"
+  function installerBoutonContactAdmin() {
+    if (document.getElementById('btn-contact-admin-ci')) return;
+    const header = document.querySelector('header');
+    if (!header) return;
+
+    const btn = document.createElement('a');
+    btn.id = 'btn-contact-admin-ci';
+    btn.href = 'https://' + 'wa.me/2250143214546?text=' + encodeURIComponent("Bonjour Admin Amazon AI Côte d'Ivoire, j'ai besoin d'aide.");
+    btn.target = '_blank';
+    btn.textContent = '💬 Contacter';
+    btn.style.cssText = 'background:#25D366; color:#ffffff; text-decoration:none; padding:5px 11px; border-radius:6px; font-size:0.82rem; font-weight:700; display:inline-flex; align-items:center; gap:5px; margin-left:10px; vertical-align:middle; box-shadow:0 1px 4px rgba(0,0,0,0.2);';
+
+    const candidats = header.querySelectorAll('span, small, p, div, h1, a');
+    for (let i = 0; i < candidats.length; i++) {
+      const el = candidats[i];
+      if (el.children.length === 0 && el.textContent && el.textContent.indexOf("Côte d'Ivoire") !== -1) {
+        el.insertAdjacentElement('afterend', btn);
+        return;
+      }
+    }
+    const authHeader = document.getElementById('auth-header');
+    if (authHeader && authHeader.parentNode) {
+      authHeader.parentNode.insertBefore(btn, authHeader);
+    }
+  }
+
+  // Création automatique des 3 bannières publicitaires 350x50 en boucle
+  function installerPubsEnBoucle() {
+    const grid = document.getElementById('articles-grid');
+    if (!grid || document.getElementById('ads-top-wrapper')) return;
+
+    const waAdmin = 'https://' + 'wa.me/2250143214546';
+
+    const topHtml =
+      '<div id="ads-top-wrapper" class="ads-top-container">' +
+        '<div class="ad-slider-350x50">' +
+          '<a href="' + waAdmin + '" target="_blank" class="ad-slide active" style="background:#b91c1c;">🔥 Promo Flash : Livraison rapide en Côte d\'Ivoire !</a>' +
+          '<a href="' + waAdmin + '" target="_blank" class="ad-slide" style="background:#047857;">📢 Vendez vos articles gratuitement sur Amazon AI !</a>' +
+        '</div>' +
+        '<div class="ad-slider-350x50">' +
+          '<a href="' + waAdmin + '" target="_blank" class="ad-slide active" style="background:#1d4ed8;">📱 Téléphones & Accessoires à prix imbattables</a>' +
+          '<a href="' + waAdmin + '" target="_blank" class="ad-slide" style="background:#d97706;">💼 Réservez cet espace pub (350×50) ici !</a>' +
+        '</div>' +
+      '</div>';
+
+    const bottomHtml =
+      '<div id="ads-bottom-wrapper" class="ads-bottom-container">' +
+        '<div class="ad-slider-350x50">' +
+          '<a href="' + waAdmin + '" target="_blank" class="ad-slide active" style="background:#111827;">⭐ Partenaire Officiel Amazon AI Côte d\'Ivoire</a>' +
+          '<a href="' + waAdmin + '" target="_blank" class="ad-slide" style="background:#7c3aed;">🚀 Boostez votre boutique dès aujourd\'hui !</a>' +
+        '</div>' +
+      '</div>';
+
+    grid.insertAdjacentHTML('beforebegin', topHtml);
+    const afterTarget = document.getElementById('load-more-box') || grid;
+    afterTarget.insertAdjacentHTML('afterend', bottomHtml);
+
+    const sliders = document.querySelectorAll('.ad-slider-350x50');
+    sliders.forEach(function(slider) {
+      const slides = slider.querySelectorAll('.ad-slide');
+      if (slides.length <= 1) return;
+      let index = 0;
+      setInterval(function() {
+        slides[index].classList.remove('active');
+        index = (index + 1) % slides.length;
+        slides[index].classList.add('active');
+      }, 4000);
+    });
+  }
+
   refreshCatalog();
+  installerBoutonContactAdmin();
+  installerPubsEnBoucle();
 </script>
 </body>
 </html>
