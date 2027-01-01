@@ -1017,12 +1017,12 @@ function ouvrirWhatsApp(numero, titre, prix, ville, id) {
   }
 
   const lienArticle = window.location.origin + window.location.pathname + '?article=' + encodeURIComponent(id);
-  const texte = 'Bonjour, je viens de voir votre annonce sur *Mazone Shop Côte d\'Ivoire* :\n' +
-    '📦 *Article :* ' + titre + '\n' +
-    '💰 *Prix :* ' + prix + '\n' +
-    '📍 *Lieu :* ' + ville + '\n' +
-    '🔗 ' + lienArticle + '\n\n' +
-    'Est-il toujours disponible ?';
+  const texte = "Bonjour, je viens de voir votre annonce sur *Mazone Shop Côte d'Ivoire* :\n" +
+    "📦 *Article :* " + titre + "\n" +
+    "💰 *Prix :* " + prix + "\n" +
+    "📍 *Lieu :* " + ville + "\n" +
+    "🔗 " + lienArticle + "\n\n" +
+    "Est-il toujours disponible pour un retrait en main propre ou en boutique ?";
 
   window.location.href = 'whatsapp://send?phone=' + propre + '&text=' + encodeURIComponent(texte);
 }
@@ -1030,8 +1030,8 @@ function ouvrirWhatsApp(numero, titre, prix, ville, id) {
 function partagerSurWhatsApp(titre, prix, ville, id) {
   const lienArticle = window.location.origin + window.location.pathname + '?article=' + encodeURIComponent(id);
   const texte = "🔥 Regarde cette offre sur *Mazone Shop Côte d'Ivoire* :\n" +
-    '📦 ' + titre + '\n' +
-    '💰 ' + prix + ' (' + ville + ')\n' +
+    "📦 " + titre + "\n" +
+    "💰 " + prix + " (" + ville + ")\n" +
     "👉 Voir l'annonce : " + lienArticle;
 
   window.location.href = 'whatsapp://send?text=' + encodeURIComponent(texte);
@@ -1089,7 +1089,7 @@ function renderArticles(optionalList) {
       return '<img src="' + src + '" alt="' + escapeHtml(item.title) + '" onerror="this.onerror=null;this.src=\'' + fallbackCanvas + '\';">';
     }).join('');
 
-        const badgeHtml = photos.length > 1
+    const badgeHtml = photos.length > 1
       ? '<span class="photo-badge">⬅️ Glissez • 📷 ' + photos.length + ' photos ➡️</span>'
       : '';
 
@@ -1103,8 +1103,11 @@ function renderArticles(optionalList) {
         '<h3 class="product-title">' + escapeHtml(item.title) + '</h3>' +
         '<div class="product-price">' + formattedPrice + '</div>' +
         '<p class="product-desc">' + escapeHtml(item.desc) + '</p>' +
+        '<div style="font-size:11px; color:#b45309; background:#fffbeb; border:1px solid #fde68a; padding:6px 8px; border-radius:6px; margin-bottom:10px; line-height:1.4;">' +
+          '⚠️ <strong>Sécurité :</strong> Rencontre en lieu public ou boutique uniquement. Ne payez jamais à l\'avance.' +
+        '</div>' +
         '<div class="product-actions">' +
-          '<button type="button" onclick="ouvrirWhatsApp(\'' + item.whatsapp + '\', \'' + safeTitle + '\', \'' + formattedPrice + '\', \'' + safeCity + '\', \'' + item.id + '\')" class="btn-whatsapp">💬 Commander sur WhatsApp</button>' +
+          '<button type="button" onclick="ouvrirWhatsApp(\'' + item.whatsapp + '\', \'' + safeTitle + '\', \'' + formattedPrice + '\', \'' + safeCity + '\', \'' + item.id + '\')" class="btn-whatsapp">💬 Contacter le vendeur</button>' +
           '<button type="button" onclick="partagerSurWhatsApp(\'' + safeTitle + '\', \'' + formattedPrice + '\', \'' + safeCity + '\', \'' + item.id + '\')" style="flex:1; background:#128c7e; color:white; border:none; padding:8px; border-radius:6px; font-weight:600; font-size:0.82rem; cursor:pointer;">📤 Partager</button>' +
           '<button type="button" onclick="copierNumero(\'' + item.whatsapp + '\')" style="background:#374151; color:white; border:none; padding:8px 10px; border-radius:6px; font-weight:600; font-size:0.82rem; cursor:pointer;">📋 N°</button>' +
           (isOwner ? '<button type="button" class="btn-edit" onclick="openEditModal(\'' + item.id + '\')">✏️ Modifier</button>' : '') +
@@ -1175,7 +1178,7 @@ function installerPubsEnBoucle() {
   }
 
   topWrap.appendChild(creerSlider([
-    { bg: '#b91c1c', texte: "🔥 Promo Flash : Livraison rapide en Côte d'Ivoire !" },
+    { bg: '#b91c1c', texte: "🔥 Ventes en main propre ou en boutique en Côte d'Ivoire !" },
     { bg: '#047857', texte: "📢 Vendez vos articles gratuitement sur Mazone Shop !" }
   ]));
   topWrap.appendChild(creerSlider([
@@ -1206,6 +1209,77 @@ function installerPubsEnBoucle() {
   });
 }
 
+function installerSecuriteEtFooter() {
+  const grid = document.getElementById('articles-grid');
+
+  if (grid && !document.getElementById('mazone-safety-banner')) {
+    const banner = document.createElement('div');
+    banner.id = 'mazone-safety-banner';
+    banner.style.cssText = 'max-width:1200px; margin:15px auto; background:#fff8e6; border-left:4px solid #f59e0b; padding:12px 15px; border-radius:6px; font-family:sans-serif; font-size:13px; color:#4b5563; line-height:1.5;';
+    banner.innerHTML = '<strong style="color:#b45309; display:block; margin-bottom:4px;">⚠️ Conseils de sécurité &amp; Responsabilité</strong>' +
+      "<strong>Mazone Shop CI</strong> est uniquement une plateforme de mise en relation (sans paiement en ligne ni service de livraison). Rencontrez toujours le vendeur dans un <strong>lieu public fréquenté</strong> ou directement dans <strong>sa boutique</strong>, vérifiez l'article sur place et <strong>n'envoyez jamais d'argent à l'avance</strong> (Wave, Orange Money, MTN, Moov). Le site décline toute responsabilité en cas de litige.";
+    grid.parentNode.insertBefore(banner, grid);
+  }
+
+  // 2. Injection automatique de la case à cocher dans le formulaire de publication
+  const publishForm = document.querySelector('#publish-modal form, #article-form');
+  if (publishForm && !document.getElementById('accept-cgu-box')) {
+    const submitBtn = publishForm.querySelector('button[type="submit"]');
+    const checkDiv = document.createElement('div');
+    checkDiv.id = 'accept-cgu-box';
+    checkDiv.style.cssText = 'margin:12px 0; font-size:12px; color:#374151; line-height:1.4;';
+    checkDiv.innerHTML = '<label style="display:flex; align-items:flex-start; gap:8px; cursor:pointer;">' +
+      '<input type="checkbox" id="accept-cgu" required style="margin-top:2px; width:16px; height:16px; accent-color:#ea580c;">' +
+      "<span>Je certifie être autorisé(e) à vendre cet article, j'accepte les <a href=\"#\" onclick=\"ouvrirModalCGU(event)\" style=\"color:#ea580c; text-decoration:underline;\">Conditions Générales d'Utilisation</a> et je reconnais que <strong>Mazone Shop CI</strong> n'est pas responsable des échanges, paiements ou rencontres avec les acheteurs.</span>" +
+      '</label>';
+    if (submitBtn) {
+      submitBtn.parentNode.insertBefore(checkDiv, submitBtn);
+    } else {
+      publishForm.appendChild(checkDiv);
+    }
+  }
+
+  // 3. Pied de page (Footer) & Modale CGU
+  if (!document.getElementById('mazone-footer')) {
+    const footer = document.createElement('footer');
+    footer.id = 'mazone-footer';
+    footer.style.cssText = 'background-color:#1f2937; color:#d1d5db; text-align:center; padding:25px 15px; margin-top:40px; font-family:sans-serif; font-size:13px; line-height:1.6;';
+    footer.innerHTML = "<p style=\"margin:0 0 8px 0; font-weight:bold; color:#ffffff;\">Mazone Shop CI — Petites annonces en Côte d'Ivoire</p>" +
+      "<p style=\"margin:0 auto 12px auto; max-width:750px; color:#9ca3af;\">Mazone Shop CI est une plateforme gratuite de mise en relation entre vendeurs et acheteurs. Le site n'intervient pas dans les transactions, ne propose pas de service de livraison et décline toute responsabilité en cas de litige lors des rencontres ou paiements.</p>" +
+      "<p style=\"margin:0 0 12px 0;\"><a href=\"#\" onclick=\"ouvrirModalCGU(event)\" style=\"color:#fbbf24; text-decoration:underline; font-weight:600;\">Lire les Conditions Générales d'Utilisation (CGU) &amp; Mentions de responsabilité</a></p>" +
+      '<div style="font-size:12px; color:#6b7280;">© 2027 Mazone Shop CI. Tous droits réservés.</div>';
+    document.body.appendChild(footer);
+  }
+
+  if (!document.getElementById('cgu-modal')) {
+    const modal = document.createElement('div');
+    modal.id = 'cgu-modal';
+    modal.style.cssText = 'display:none; position:fixed; inset:0; background:rgba(0,0,0,0.65); z-index:9999; align-items:center; justify-content:center; padding:15px;';
+    modal.innerHTML = '<div style="background:#ffffff; max-width:650px; width:100%; max-height:85vh; overflow-y:auto; border-radius:12px; padding:22px; font-family:sans-serif; color:#1f2937; line-height:1.6; position:relative;">' +
+      '<button type="button" onclick="fermerModalCGU()" style="position:sticky; top:0; float:right; background:#ef4444; color:#ffffff; border:none; border-radius:6px; padding:6px 12px; font-weight:bold; cursor:pointer;">✕ Fermer</button>' +
+      "<h2 style=\"margin-top:0; font-size:18px; color:#111827;\">Conditions Générales d'Utilisation (CGU) — Mazone Shop CI</h2>" +
+      "<h3 style=\"font-size:15px; color:#b45309; margin-bottom:5px;\">1. Rôle d'intermédiaire technique et limitation de responsabilité</h3>" +
+      "<p style=\"font-size:13px; margin-top:0;\"><strong>Mazone Shop CI</strong> agit exclusivement en qualité de plateforme technique d'hébergement d'annonces et de mise en relation entre vendeurs et acheteurs en Côte d'Ivoire. Le site n'est ni propriétaire, ni vendeur, ni revendeur des articles publiés, et n'intervient à aucun moment dans la transaction financière, la négociation ou la livraison.</p>" +
+      "<h3 style=\"font-size:15px; color:#b45309; margin-bottom:5px;\">2. Échanges en main propre et en boutique</h3>" +
+      "<p style=\"font-size:13px; margin-top:0;\">Toutes les transactions, vérifications d'articles et remises en main propre (dans un lieu public sécurisé ou directement dans la boutique physique du vendeur) s'effectuent librement et sous l'entière responsabilité des utilisateurs concernés.</p>" +
+      "<h3 style=\"font-size:15px; color:#b45309; margin-bottom:5px;\">3. Exclusion de garantie</h3>" +
+      "<p style=\"font-size:13px; margin-top:0;\">La responsabilité de <strong>Mazone Shop CI</strong> ne saurait en aucun cas être engagée en cas de litige, d'arnaque, de défaut ou de non-conformité d'un article, de défaut de paiement, d'annulation, de vol, d'agression ou de tout autre préjudice survenu avant, pendant ou après une rencontre entre un vendeur et un acheteur.</p>" +
+      '</div>';
+    document.body.appendChild(modal);
+  }
+}
+
+function ouvrirModalCGU(e) {
+  if (e) e.preventDefault();
+  const modal = document.getElementById('cgu-modal');
+  if (modal) modal.style.display = 'flex';
+}
+
+function fermerModalCGU() {
+  const modal = document.getElementById('cgu-modal');
+  if (modal) modal.style.display = 'none';
+}
+
 const btnContacter = document.querySelector('.btn-contact-top');
 if (btnContacter) {
   btnContacter.removeAttribute('target');
@@ -1214,6 +1288,7 @@ if (btnContacter) {
 
 refreshCatalog();
 installerPubsEnBoucle();
+installerSecuriteEtFooter();
 </script>
 </body>
 </html>
