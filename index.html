@@ -1092,8 +1092,8 @@ function renderArticles(optionalList) {
 
   grid.innerHTML = articlesToShow.map(function(item) {
     const formattedPrice = Number(item.price).toLocaleString('fr-FR') + ' FCFA';
-    const isAdmin = currentUser && currentUser.email === "samytraore10@gmail.com";
-    const isOwner = item.isFirebase && currentUser && (item.userId === currentUser.uid || isAdmin);
+    const isAdmin = currentUser && currentUser.email && currentUser.email.toLowerCase() === "samytraore10@gmail.com";
+const isOwner = currentUser && (item.userId === currentUser.uid || isAdmin);
     const safeTitle = escapeHtml(item.title).replace(/'/g, "\\'");
     const safeCity = escapeHtml(item.city || "Côte d'Ivoire").replace(/'/g, "\\'");
     const fallbackCanvas = createProductCanvas(item.title, item.city);
