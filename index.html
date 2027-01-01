@@ -309,7 +309,7 @@
       <hr style="flex:1; border:none; border-top:1px solid #e5e7eb;" />
     </div>
 
-    <form id="auth-form" onsubmit="submitAuth(event)">
+        <form id="auth-form" onsubmit="submitAuth(event)">
       <div class="form-group" id="auth-name-group" style="display:none;">
         <label>Nom ou Boutique</label>
         <input type="text" id="auth-name" placeholder="Ex: Boutique Koffi" />
@@ -320,7 +320,17 @@
       </div>
       <div class="form-group">
         <label>Mot de passe</label>
-        <input type="password" id="auth-password" required minlength="6" placeholder="6 caractères minimum" />
+        <div style="position:relative;">
+          <input type="password" id="auth-password" required minlength="6" placeholder="6 caractères minimum" style="padding-right:42px;" />
+          <button type="button" onclick="togglePasswordVisibility('auth-password', this)" style="position:absolute; right:10px; top:50%; transform:translateY(-50%); background:none; border:none; cursor:pointer; font-size:1.1rem;" title="Afficher/Masquer">👁️</button>
+        </div>
+      </div>
+      <div class="form-group" id="auth-confirm-group" style="display:none;">
+        <label>Confirmer le mot de passe (2e fois)</label>
+        <div style="position:relative;">
+          <input type="password" id="auth-password-confirm" minlength="6" placeholder="Retapez le même mot de passe" style="padding-right:42px;" />
+          <button type="button" onclick="togglePasswordVisibility('auth-password-confirm', this)" style="position:absolute; right:10px; top:50%; transform:translateY(-50%); background:none; border:none; cursor:pointer; font-size:1.1rem;" title="Afficher/Masquer">👁️</button>
+        </div>
       </div>
       <button type="submit" id="auth-submit-btn" class="btn-submit">Se connecter avec E-mail</button>
     </form>
@@ -479,6 +489,18 @@
     }
   }
 
+    function togglePasswordVisibility(inputId, btn) {
+    const input = document.getElementById(inputId);
+    if (!input) return;
+    if (input.type === "password") {
+      input.type = "text";
+      btn.textContent = "🙈";
+    } else {
+      input.type = "password";
+      btn.textContent = "👁️";
+    }
+  }
+
   function toggleAuthMode() {
     isSignUpMode = !isSignUpMode;
     document.getElementById('auth-modal-title').textContent = isSignUpMode ? "Créer un compte vendeur" : "Connexion Vendeur";
@@ -486,16 +508,13 @@
     document.getElementById('auth-switch-text').textContent = isSignUpMode ? "Déjà un compte ?" : "Pas de compte e-mail ?";
     document.getElementById('auth-switch-link').textContent = isSignUpMode ? "Se connecter" : "Créer un compte";
     document.getElementById('auth-name-group').style.display = isSignUpMode ? "block" : "none";
-  }
 
-  async function loginWithGoogle() {
-    if (!auth) return alert("Connexion Firebase en cours de chargement, réessayez dans 2 secondes.");
-    try {
-      const provider = new firebase.auth.GoogleAuthProvider();
-      await auth.signInWithPopup(provider);
-      closeModal('auth-modal');
-    } catch (error) {
-      alert("Erreur Google : " + error.message);
+    const confirmGroup = document.getElementById('auth-confirm-group');
+    const confirmInput = document.getElementById('auth-password-confirm');
+    if (confirmGroup && confirmInput) {
+      confirmGroup.style.display = isSignUpMode ? "block" : "none";
+      confirmInput.required = isSignUpMode;
+      if (!isSignUpMode) confirmInput.value = "";
     }
   }
 
@@ -504,8 +523,13 @@
     if (!auth) return alert("Connexion Firebase en cours de chargement, réessayez dans 2 secondes.");
     const email = document.getElementById('auth-email').value.trim();
     const password = document.getElementById('auth-password').value;
+    const confirmPassword = (document.getElementById('auth-password-confirm') || {}).value || "";
     const name = document.getElementById('auth-name').value.trim();
     const btn = document.getElementById('auth-submit-btn');
+
+    if (isSignUpMode && password !== confirmPassword) {
+      return alert("⚠️ Les deux mots de passe ne sont pas identiques. Vérifiez votre saisie !");
+    }
 
     btn.disabled = true;
     btn.textContent = "Chargement...";
